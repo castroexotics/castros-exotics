@@ -9,6 +9,7 @@ import {
   resolveContentPreviewUrls,
   sanitizeUploadFilename,
   setStoredGithubPat,
+  testGithubConnection,
   type PendingGithubPhoto,
 } from '../utils/githubSync';
 
@@ -75,7 +76,8 @@ interface SiteContentContextValue {
   openAuthModal: () => void;
   closeAuthModal: () => void;
   unlockStaticDraftMode: () => void;
-  loginAsOwner: (password: string) => Promise<{ ok: boolean; error?: string }>;
+  loginWithGithubToken: (token: string) => Promise<{ ok: boolean; error?: string; repoFullName?: string }>;
+  loginAsOwner: (passwordOrToken: string) => Promise<{ ok: boolean; error?: string }>;
   logoutOwner: () => Promise<void>;
   changeOwnerPassword: (currentPassword: string, newPassword: string) => Promise<{ ok: boolean; message?: string; error?: string }>;
   isDirty: boolean;
@@ -144,6 +146,7 @@ const SESSION_OPEN_KEY = 'castros_studio_open';
 const SESSION_VISUAL_KEY = 'castros_studio_visual_mode';
 const SESSION_TAB_KEY = 'castros_studio_tab';
 const OWNER_TOKEN_KEY = 'castros_owner_session_token';
+const OWNER_GH_SESSION_KEY = 'castros_owner_github_unlocked';
 const LOCAL_STATIC_DRAFT_KEY = 'castros_static_site_content_override';
 
 const VALID_TABS: DevEditorTab[] = ['home', 'products', 'categories', 'site', 'media', 'bot', 'security'];
@@ -176,6 +179,11 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const clearGithubToken = useCallback(() => {
     setGithubTokenState('');
     clearStoredGithubPat();
+    try {
+      localStorage.removeItem(OWNER_GH_SESSION_KEY);
+    } catch {
+      /* ignore */
+    }
   }, []);
   const [isAuthenticatedOwner, setIsAuthenticatedOwner] = useState<boolean>(false);
   const [isDefaultPassword, setIsDefaultPassword] = useState<boolean>(false);
@@ -260,9 +268,31 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
   }, []);
 
-  // 2. Verify saved Owner session token against /api/admin/status
+  // 2. Verify saved Owner session: GitHub PAT session (serverless Cloudflare Pages) + optional local Node server
   useEffect(() => {
     let active = true;
+
+    const checkGithubSession = async () => {
+      let ghUnlocked = false;
+      try {
+        ghUnlocked = localStorage.getItem(OWNER_GH_SESSION_KEY) === '1';
+      } catch {
+        ghUnlocked = false;
+      }
+      if (!ghUnlocked || !githubToken.trim()) return;
+      const res = await testGithubConnection(githubToken);
+      if (!active) return;
+      if (res.ok) {
+        setIsAuthenticatedOwner(true);
+      } else {
+        try {
+          localStorage.removeItem(OWNER_GH_SESSION_KEY);
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+
     const checkAdminStatus = async () => {
       try {
         const headers: Record<string, string> = {};
@@ -286,7 +316,6 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
           setIsAuthenticatedOwner(true);
         } else if (adminToken) {
           // Expired or revoked token
-          setIsAuthenticatedOwner(false);
           setAdminToken('');
           try {
             localStorage.removeItem(OWNER_TOKEN_KEY);
@@ -295,14 +324,16 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
           }
         }
       } catch {
-        setHasLiveServer(false);
+        if (active) setHasLiveServer(false);
       }
     };
+
+    void checkGithubSession();
     void checkAdminStatus();
     return () => {
       active = false;
     };
-  }, [adminToken]);
+  }, [adminToken, githubToken]);
 
   // 3. Detect secret Owner URL trigger (#/admin or ?admin=1) in BOTH dev and production
   useEffect(() => {
@@ -375,41 +406,78 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setEditorOpen(true);
   }, []);
 
-  const loginAsOwner = useCallback(async (password: string): Promise<{ ok: boolean; error?: string }> => {
-    try {
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
-      });
-      const json = (await res.json()) as {
-        ok?: boolean;
-        token?: string;
-        isDefaultPassword?: boolean;
-        error?: string;
-      };
-      if (!res.ok || !json.ok || !json.token) {
-        return { ok: false, error: json.error || 'Password errata.' };
+  const loginWithGithubToken = useCallback(
+    async (rawToken: string): Promise<{ ok: boolean; error?: string; repoFullName?: string }> => {
+      const cleaned = rawToken.trim();
+      if (!cleaned) {
+        return { ok: false, error: 'Inserisci il tuo GitHub Personal Access Token.' };
       }
-      setAdminToken(json.token);
+      const res = await testGithubConnection(cleaned);
+      if (!res.ok) {
+        return { ok: false, error: res.error || 'Token GitHub non valido o senza permessi di scrittura.' };
+      }
+      setGithubToken(cleaned);
       setIsAuthenticatedOwner(true);
-      setIsDefaultPassword(Boolean(json.isDefaultPassword));
       setVisitorPreviewMode(false);
       setAuthModalOpen(false);
       setEditorOpen(true);
       try {
-        localStorage.setItem(OWNER_TOKEN_KEY, json.token);
+        localStorage.setItem(OWNER_GH_SESSION_KEY, '1');
       } catch {
         /* ignore */
       }
-      return { ok: true };
-    } catch {
-      return {
-        ok: false,
-        error: 'Server Admin non raggiungibile. Avvia il server Node (npm run start:prod o npm run bot).',
-      };
-    }
-  }, []);
+      return { ok: true, repoFullName: res.repoFullName };
+    },
+    [setGithubToken],
+  );
+
+  const loginAsOwner = useCallback(
+    async (passwordOrToken: string): Promise<{ ok: boolean; error?: string }> => {
+      const trimmed = passwordOrToken.trim();
+      const looksLikeGithubPat = /^(github_pat_|ghp_|gho_|ghu_|ghs_)/i.test(trimmed);
+
+      // Serverless mode (Cloudflare Pages) or explicit GitHub PAT -> verify directly against GitHub API
+      if (looksLikeGithubPat || !hasLiveServer) {
+        return loginWithGithubToken(trimmed);
+      }
+
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: trimmed }),
+        });
+        const ctype = res.headers.get('content-type') || '';
+        if (!ctype.includes('application/json')) {
+          return loginWithGithubToken(trimmed);
+        }
+        const json = (await res.json()) as {
+          ok?: boolean;
+          token?: string;
+          isDefaultPassword?: boolean;
+          error?: string;
+        };
+        if (!res.ok || !json.ok || !json.token) {
+          return { ok: false, error: json.error || 'Password errata.' };
+        }
+        setAdminToken(json.token);
+        setIsAuthenticatedOwner(true);
+        setIsDefaultPassword(Boolean(json.isDefaultPassword));
+        setVisitorPreviewMode(false);
+        setAuthModalOpen(false);
+        setEditorOpen(true);
+        try {
+          localStorage.setItem(OWNER_TOKEN_KEY, json.token);
+        } catch {
+          /* ignore */
+        }
+        return { ok: true };
+      } catch {
+        return loginWithGithubToken(trimmed);
+      }
+    },
+    [hasLiveServer, loginWithGithubToken],
+  );
 
   const logoutOwner = useCallback(async () => {
     const tok = adminToken;
@@ -422,12 +490,13 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
     try {
       localStorage.removeItem(OWNER_TOKEN_KEY);
+      localStorage.removeItem(OWNER_GH_SESSION_KEY);
       sessionStorage.removeItem(SESSION_OPEN_KEY);
       sessionStorage.removeItem(SESSION_VISUAL_KEY);
     } catch {
       /* ignore */
     }
-    if (tok) {
+    if (tok && hasLiveServer) {
       try {
         await fetch('/api/admin/logout', {
           method: 'POST',
@@ -437,7 +506,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
         /* ignore */
       }
     }
-  }, [adminToken, isLocalDev]);
+  }, [adminToken, isLocalDev, hasLiveServer]);
 
   const changeOwnerPassword = useCallback(
     async (currentPassword: string, newPassword: string) => {
@@ -835,6 +904,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       openAuthModal,
       closeAuthModal,
       unlockStaticDraftMode,
+      loginWithGithubToken,
       loginAsOwner,
       logoutOwner,
       changeOwnerPassword,
@@ -888,6 +958,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       openAuthModal,
       closeAuthModal,
       unlockStaticDraftMode,
+      loginWithGithubToken,
       loginAsOwner,
       logoutOwner,
       changeOwnerPassword,

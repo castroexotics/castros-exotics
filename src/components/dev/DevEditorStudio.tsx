@@ -860,7 +860,8 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
         </div>
       </div>
 
-      {/* Owner Password Change */}
+      {/* Owner Password Change (only relevant when a live Node admin server is running) */}
+      {(hasLiveServer || isLocalDev) && (
       <form className="dev-section-card" onSubmit={handlePasswordSubmit}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
           <KeyRound size={16} color="var(--crimson-bright)" />
@@ -911,6 +912,7 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
           <Lock size={13} /> {pwdSaving ? 'Aggiorno...' : 'Salva Nuova Password'}
         </button>
       </form>
+      )}
 
       {/* Publish & Backup */}
       <div className="dev-section-card">

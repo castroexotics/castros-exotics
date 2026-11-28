@@ -170,19 +170,28 @@ export async function testGithubConnection(token: string): Promise<GithubConnect
     const repo = await githubRequest<{
       full_name?: string;
       default_branch?: string;
-      permissions?: { push?: boolean; admin?: boolean };
+      permissions?: { push?: boolean; admin?: boolean; maintain?: boolean };
     }>(`/repos/${GITHUB_OWNER}/${GITHUB_REPO}`, trimmed);
 
-    const canPush = repo.permissions ? Boolean(repo.permissions.push || repo.permissions.admin) : true;
-    if (!canPush) {
+    const hasWritePermission = repo.permissions
+      ? Boolean(repo.permissions.push || repo.permissions.admin || repo.permissions.maintain)
+      : false;
+
+    if (!hasWritePermission) {
       return {
         ok: false,
         repoFullName: repo.full_name,
         defaultBranch: repo.default_branch,
         canPush: false,
-        error: `Connesso a ${repo.full_name || `${GITHUB_OWNER}/${GITHUB_REPO}`}, ma il token è in sola lettura. Abilita "Contents: Read and write".`,
+        error: `Accesso in sola lettura su ${repo.full_name || `${GITHUB_OWNER}/${GITHUB_REPO}`}. Il token deve avere il permesso "Contents: Read and write" su questo repository.`,
       };
     }
+
+    // Also verify Git Data API access to the target branch ref (catches fine-grained PATs missing Contents permission)
+    await githubRequest<{ object?: { sha?: string } }>(
+      `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/ref/heads/${GITHUB_BRANCH}`,
+      trimmed,
+    );
 
     return {
       ok: true,

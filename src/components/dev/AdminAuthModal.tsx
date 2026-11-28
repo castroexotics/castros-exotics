@@ -1,51 +1,65 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, EyeOff, KeyRound, Lock, ShieldCheck, X } from 'lucide-react';
+import { Eye, EyeOff, GitBranch, KeyRound, Lock, ShieldCheck, X } from 'lucide-react';
 import { useSiteContent } from '../../context/SiteContentContext';
+import { GITHUB_BRANCH, GITHUB_OWNER, GITHUB_REPO } from '../../utils/githubSync';
 
 export const AdminAuthModal: React.FC = () => {
   const {
     authModalOpen,
     closeAuthModal,
+    loginWithGithubToken,
     loginAsOwner,
-    unlockStaticDraftMode,
+    githubToken,
+    hasGithubToken,
     hasLiveServer,
     isLocalDev,
     setVisitorPreviewMode,
     setEditorOpen,
   } = useSiteContent();
-  const [password, setPassword] = useState('');
-  const [showPwd, setShowPwd] = useState(false);
+  const [tokenInput, setTokenInput] = useState('');
+  const [showSecret, setShowSecret] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authModalOpen) return;
-    setPassword('');
+    setTokenInput(githubToken || '');
     setError(null);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeAuthModal();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [authModalOpen, closeAuthModal]);
+  }, [authModalOpen, closeAuthModal, githubToken]);
 
   if (!authModalOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!password.trim() || submitting) return;
+    const cleaned = tokenInput.trim();
+    if (!cleaned || submitting) return;
     setSubmitting(true);
     setError(null);
-    const res = await loginAsOwner(password);
+
+    const res = hasLiveServer && !/^(github_pat_|ghp_|gho_|ghu_|ghs_)/i.test(cleaned)
+      ? await loginAsOwner(cleaned)
+      : await loginWithGithubToken(cleaned);
+
     setSubmitting(false);
     if (!res.ok) {
-      setError(res.error || 'Password non valida.');
+      setError(res.error || 'Verifica GitHub non riuscita.');
     }
   };
 
   return (
-    <div className="dev-modal-backdrop" onClick={closeAuthModal} role="dialog" aria-modal="true" aria-label="Accesso Riservato Owner Studio">
-      <div className="dev-modal-panel" style={{ maxWidth: '430px' }} onClick={(e) => e.stopPropagation()}>
+    <div
+      className="dev-modal-backdrop"
+      onClick={closeAuthModal}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Accesso Riservato Owner Studio"
+    >
+      <div className="dev-modal-panel" style={{ maxWidth: '450px' }} onClick={(e) => e.stopPropagation()}>
         <div className="dev-modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span className="v2-admin-lock-badge">
@@ -65,13 +79,16 @@ export const AdminAuthModal: React.FC = () => {
 
         <form className="dev-modal-body" onSubmit={handleSubmit}>
           <p className="dev-hint" style={{ margin: '0 0 14px', lineHeight: 1.5 }}>
-            Inserisci la tua password riservata per attivare la modifica live di prodotti, categorie, foto e testi del sito.
-            I visitatori normali non vedono questo pannello.
+            Inserisci il tuo <strong>GitHub Personal Access Token</strong> per verificare l&apos;accesso a{' '}
+            <code className="font-mono">
+              {GITHUB_OWNER}/{GITHUB_REPO}
+            </code>{' '}
+            (branch <code className="font-mono">{GITHUB_BRANCH}</code>) e sbloccare la modifica live di prodotti, testi e foto.
           </p>
 
           <div className="dev-field">
-            <label className="dev-label" htmlFor="owner-password-input">
-              Password Proprietario
+            <label className="dev-label" htmlFor="owner-github-pat-input">
+              GitHub Personal Access Token
             </label>
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
               <KeyRound
@@ -79,20 +96,21 @@ export const AdminAuthModal: React.FC = () => {
                 style={{ position: 'absolute', left: '12px', color: 'var(--text-muted)', pointerEvents: 'none' }}
               />
               <input
-                id="owner-password-input"
-                type={showPwd ? 'text' : 'password'}
-                className="field-input dev-input-sm"
+                id="owner-github-pat-input"
+                type={showSecret ? 'text' : 'password'}
+                className="field-input dev-input-sm font-mono"
                 style={{ paddingLeft: '36px', paddingRight: '40px', width: '100%' }}
-                placeholder="Inserisci password..."
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                placeholder="github_pat_... oppure ghp_..."
+                value={tokenInput}
+                onChange={(e) => setTokenInput(e.target.value)}
                 autoFocus
-                autoComplete="current-password"
+                autoComplete="off"
+                spellCheck={false}
               />
               <button
                 type="button"
-                aria-label={showPwd ? 'Nascondi password' : 'Mostra password'}
-                onClick={() => setShowPwd((v) => !v)}
+                aria-label={showSecret ? 'Nascondi token' : 'Mostra token'}
+                onClick={() => setShowSecret((v) => !v)}
                 style={{
                   position: 'absolute',
                   right: '8px',
@@ -103,39 +121,33 @@ export const AdminAuthModal: React.FC = () => {
                   padding: '4px',
                 }}
               >
-                {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
+                {showSecret ? <EyeOff size={15} /> : <Eye size={15} />}
               </button>
+            </div>
+            <div className="dev-hint" style={{ marginTop: '6px', fontSize: '0.73rem', lineHeight: 1.45 }}>
+              <GitBranch size={12} style={{ display: 'inline', verticalAlign: '-2px', marginRight: '4px' }} />
+              Il token viene verificato via API GitHub e salvato <strong>solo nel localStorage del tuo browser</strong> (mai nel codice). Permesso richiesto: <strong>Contents: Read and write</strong> su <code className="font-mono">{GITHUB_REPO}</code>.
             </div>
           </div>
 
-          {!isLocalDev && !hasLiveServer && (
-            <div className="dev-alert-warn" style={{ marginTop: '12px', fontSize: '0.78rem', lineHeight: 1.5 }}>
-              <strong>Hosting statico pubblico (Cloudflare Pages):</strong> i visitatori non vedono il Dev Tool. Per salvare modifiche permanenti sul progetto usa l&apos;ambiente locale <code>http://localhost:5174</code>, oppure apri lo Studio qui in modalità bozza/esportazione JSON.
+          {hasGithubToken && !error && (
+            <div className="dev-alert-success" style={{ marginTop: '10px', fontSize: '0.76rem' }}>
+              Token già presente nel browser: clicca <strong>Verifica &amp; Sblocca Studio</strong> per rientrare subito.
             </div>
           )}
 
           {error && <div className="dev-alert-error" style={{ marginTop: '10px' }}>{error}</div>}
 
           <div style={{ display: 'flex', gap: '8px', marginTop: '16px', flexWrap: 'wrap' }}>
-            {hasLiveServer || isLocalDev ? (
-              <button
-                type="submit"
-                className="btn btn-primary btn-sm"
-                style={{ flex: 1 }}
-                disabled={submitting || !password.trim()}
-              >
-                <ShieldCheck size={15} /> {submitting ? 'Verifica...' : 'Sblocca Studio'}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                style={{ flex: 1 }}
-                onClick={unlockStaticDraftMode}
-              >
-                <ShieldCheck size={15} /> Apri Owner Studio (Bozza Locale / JSON)
-              </button>
-            )}
+            <button
+              type="submit"
+              className="btn btn-primary btn-sm"
+              style={{ flex: 1 }}
+              disabled={submitting || !tokenInput.trim()}
+            >
+              <ShieldCheck size={15} />{' '}
+              {submitting ? 'Verifica su GitHub...' : 'Verifica & Sblocca Studio'}
+            </button>
             {isLocalDev && (
               <button
                 type="button"
@@ -145,7 +157,7 @@ export const AdminAuthModal: React.FC = () => {
                   closeAuthModal();
                   setEditorOpen(true);
                 }}
-                title="Rientra subito in modalità locale"
+                title="Rientra subito in modalità sviluppo locale"
               >
                 Sblocca Locale
               </button>
