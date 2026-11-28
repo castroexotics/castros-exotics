@@ -12,14 +12,15 @@
 import { GoogleGenAI } from '@google/genai/web';
 
 const ALLOWED_GEMINI_MODELS = [
-  'gemini-4-neon',
-  'gemini-4-hydrogen',
   'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-4-hydrogen',
+  'gemini-4-neon',
   'gemini-4-argon',
 ];
 
-const DEFAULT_GEMINI_MODEL = 'gemini-4-neon';
-const ARAKI_TARGET_TEMPERATURE = 0.6;
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const UPSTREAM_TIMEOUT_MS = 22000;
 const MAX_MESSAGE_LENGTH = 1000;
 const MAX_HISTORY_ITEMS = 12;
 const MAX_PRODUCTS_IN_SNAPSHOT = 120;
@@ -100,17 +101,56 @@ function resolveSafeModel(requestedModel) {
   return ALLOWED_GEMINI_MODELS.includes(clean) ? clean : DEFAULT_GEMINI_MODEL;
 }
 
-function buildGenerationConfig(safeModel, maxTokens = 1200) {
+function buildGenerationConfig(safeModel, maxTokens = 900) {
   if (safeModel.startsWith('gemini-4-')) {
     return {
       thinking_level: 'low',
       max_output_tokens: maxTokens,
     };
   }
+  // Flash-Lite models support "minimal" (near-off thinking, lowest latency)
   return {
-    temperature: ARAKI_TARGET_TEMPERATURE,
-    max_output_tokens: Math.min(maxTokens, 1000),
+    thinking_level: 'minimal',
+    max_output_tokens: maxTokens,
   };
+}
+
+function extractGeminiError(err, apiKey = '') {
+  let status =
+    (typeof err?.statusCode === 'number' && err.statusCode) ||
+    (typeof err?.status === 'number' && err.status) ||
+    (typeof err?.rawResponse?.status === 'number' && err.rawResponse.status) ||
+    (typeof err?.response?.status === 'number' && err.response.status) ||
+    0;
+
+  let detail = '';
+  const bodyStr = typeof err?.body === 'string' ? err.body : '';
+  if (bodyStr) {
+    try {
+      const parsed = JSON.parse(bodyStr);
+      detail = parsed?.error?.message || parsed?.message || bodyStr;
+      if (!status && typeof parsed?.error?.code === 'number') status = parsed.error.code;
+    } catch {
+      detail = bodyStr;
+    }
+  }
+  if (!detail && err?.data$?.error?.message) detail = String(err.data$.error.message);
+  if (!detail && err?.error?.message) detail = String(err.error.message);
+  if (!detail && err?.message) detail = String(err.message);
+  if (!detail) detail = 'Errore sconosciuto da Gemini API';
+
+  if (err?.name === 'AbortError' || /timeout|timed out/i.test(detail)) {
+    if (!status) status = 504;
+  }
+  if (!status || status < 400 || status > 599) {
+    status = 502;
+  }
+
+  // Never leak the API key back in error messages
+  if (apiKey) {
+    detail = detail.split(apiKey).join('[REDACTED]');
+  }
+  return { status, message: detail.slice(0, 600) };
 }
 
 function normalizeText(raw = '') {
@@ -479,14 +519,25 @@ async function runArakiChat({
   model,
   message,
   history = [],
-  previousInteractionId = '',
   shownVideoIds = [],
   siteSnapshot = {},
 }) {
   const safeModel = resolveSafeModel(model);
-  const ai = new GoogleGenAI({ apiKey: apiKey.trim() });
+  const ai = new GoogleGenAI({
+    apiKey: apiKey.trim(),
+    httpOptions: {
+      timeout: UPSTREAM_TIMEOUT_MS,
+      retryOptions: { attempts: 1 },
+    },
+  });
+  // Disable all SDK automatic retry loops so errors return immediately
+  const fastRequestOptions = {
+    timeout_ms: UPSTREAM_TIMEOUT_MS,
+    retries: { strategy: 'none' },
+    retry_codes: [],
+  };
   const systemInstruction = buildSystemInstruction(siteSnapshot);
-  const generationConfig = buildGenerationConfig(safeModel, 1200);
+  const generationConfig = buildGenerationConfig(safeModel, 900);
 
   const toolCandidateProducts = [];
   const toolCandidateVideoIds = [];
@@ -522,36 +573,22 @@ async function runArakiChat({
     return { error: `Tool sconosciuto: ${name}` };
   };
 
-  let interaction = null;
-  let statelessHistory = null;
-
-  if (previousInteractionId && typeof previousInteractionId === 'string') {
-    try {
-      interaction = await ai.interactions.create({
-        model: safeModel,
-        system_instruction: systemInstruction,
-        input: message,
-        previous_interaction_id: previousInteractionId,
-        tools: ARAKI_TOOLS,
-        generation_config: generationConfig,
-      });
-    } catch {
-      interaction = null;
-    }
-  }
-
-  if (!interaction) {
-    statelessHistory = buildStatelessHistorySteps(history, message);
-    interaction = await ai.interactions.create({
+  // Single stateless request (store: false) — avoids slow previous_interaction_id retry hops
+  let statelessHistory = buildStatelessHistorySteps(history, message);
+  let interaction = await ai.interactions.create(
+    {
       model: safeModel,
       system_instruction: systemInstruction,
       input: statelessHistory,
       tools: ARAKI_TOOLS,
       generation_config: generationConfig,
-    });
-  }
+      store: false,
+    },
+    fastRequestOptions,
+  );
 
-  for (let round = 0; round < 3; round++) {
+  // Allow at most 2 tool execution rounds (typically 0 or 1)
+  for (let round = 0; round < 2; round++) {
     const steps = Array.isArray(interaction.steps) ? interaction.steps : [];
     const functionCalls = steps.filter((s) => s.type === 'function_call');
     if (functionCalls.length === 0) break;
@@ -566,25 +603,18 @@ async function runArakiChat({
       };
     });
 
-    if (interaction.id && !statelessHistory) {
-      interaction = await ai.interactions.create({
-        model: safeModel,
-        system_instruction: systemInstruction,
-        previous_interaction_id: interaction.id,
-        input: resultSteps,
-        tools: ARAKI_TOOLS,
-        generation_config: generationConfig,
-      });
-    } else {
-      statelessHistory = [...(statelessHistory || []), ...steps, ...resultSteps];
-      interaction = await ai.interactions.create({
+    statelessHistory = [...statelessHistory, ...steps, ...resultSteps];
+    interaction = await ai.interactions.create(
+      {
         model: safeModel,
         system_instruction: systemInstruction,
         input: statelessHistory,
         tools: ARAKI_TOOLS,
         generation_config: generationConfig,
-      });
-    }
+        store: false,
+      },
+      fastRequestOptions,
+    );
   }
 
   const replyText = (interaction.output_text || '').trim();
@@ -707,37 +737,36 @@ export async function onRequestPost(context) {
   }
 
   const history = Array.isArray(body?.history) ? body.history.slice(-MAX_HISTORY_ITEMS) : [];
-  const previousInteractionId =
-    typeof body?.previousInteractionId === 'string' && body.previousInteractionId.length <= 200
-      ? body.previousInteractionId.trim()
-      : '';
   const shownVideoIds = Array.isArray(body?.shownVideoIds)
     ? body.shownVideoIds.filter((id) => typeof id === 'string').slice(0, 30)
     : [];
   const siteSnapshot = body?.siteSnapshot && typeof body.siteSnapshot === 'object' ? body.siteSnapshot : {};
 
+  const resolvedModel = resolveSafeModel(context.env?.GEMINI_MODEL || DEFAULT_GEMINI_MODEL);
   try {
     const result = await runArakiChat({
       apiKey,
-      model: context.env?.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+      model: resolvedModel,
       message,
       history,
-      previousInteractionId,
       shownVideoIds,
       siteSnapshot,
     });
     return jsonResponse(context, result, 200);
   } catch (err) {
-    const errMsg = err instanceof Error ? err.message : 'Errore imprevisto durante la risposta AI.';
-    console.error('[Cloudflare /api/chat] Error:', errMsg);
+    const parsed = extractGeminiError(err, apiKey);
+    console.error(`[Cloudflare /api/chat] Gemini error (HTTP ${parsed.status}, model=${resolvedModel}):`, parsed.message);
     return jsonResponse(
       context,
       {
         ok: false,
         reason: 'upstream_error',
-        error: 'Araki è momentaneamente occupato. Riprova tra qualche secondo oppure scrivici su WhatsApp.',
+        model: resolvedModel,
+        geminiStatus: parsed.status,
+        geminiError: parsed.message,
+        error: `Errore Gemini (HTTP ${parsed.status}): ${parsed.message}`,
       },
-      502,
+      parsed.status,
     );
   }
 }

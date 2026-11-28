@@ -44,7 +44,7 @@ interface SpiderChatbotProps {
 const SESSION_STATE_KEY = 'castros_exotics_spider_bot_mode';
 const CHAT_API_ENDPOINT = '/api/chat';
 const MAX_CHAT_MESSAGE_LENGTH = 800;
-const CHAT_REQUEST_TIMEOUT_MS = 25000;
+const CHAT_REQUEST_TIMEOUT_MS = 45000;
 
 const STARTER_PROMPTS = [
   'Cerco qualcosa di semplice per iniziare',
@@ -427,12 +427,16 @@ export const SpiderChatbot: React.FC<SpiderChatbotProps> = ({ onOpenProduct }) =
       if (data?.reason === 'not_configured') {
         shouldUseLocalFallback = true;
       } else {
+        const statusCode = data?.geminiStatus || res.status;
+        const exactDetail = data?.geminiError || data?.error || `HTTP ${statusCode}`;
         networkErrorMessage =
-          `Ops! Al momento ho un piccolo problema temporaneo di connessione con il server e non riesco a elaborare la tua risposta.\n\nRiprova tra qualche istante oppure contattaci direttamente su **WhatsApp** (${content.brand.whatsappNumber}) o **Instagram** (${igHandle}): Alessandro ti risponderà al volo!`;
+          `Ops! Il server AI ha risposto con un errore (**HTTP ${statusCode}**): \`${String(exactDetail).slice(0, 260)}\`\n\nRiprova tra qualche istante oppure contattaci direttamente su **WhatsApp** (${content.brand.whatsappNumber}) o **Instagram** (${igHandle}): Alessandro ti risponderà al volo!`;
       }
-    } catch {
-      networkErrorMessage =
-        `Ops! Al momento non riesco a raggiungere il server (connessione assente o temporaneamente occupata).\n\nRiprova tra qualche istante oppure contattaci direttamente su **WhatsApp** (${content.brand.whatsappNumber}) o **Instagram** (${igHandle}) per ricevere assistenza immediata!`;
+    } catch (err) {
+      const isTimeout = err instanceof Error && err.name === 'AbortError';
+      networkErrorMessage = isTimeout
+        ? `Ops! La richiesta AI ha superato il timeout di 45 secondi senza risposta.\n\nRiprova tra qualche istante oppure contattaci direttamente su **WhatsApp** (${content.brand.whatsappNumber}) o **Instagram** (${igHandle}) per ricevere assistenza immediata!`
+        : `Ops! Al momento non riesco a raggiungere il server (connessione assente o temporaneamente occupata).\n\nRiprova tra qualche istante oppure contattaci direttamente su **WhatsApp** (${content.brand.whatsappNumber}) o **Instagram** (${igHandle}) per ricevere assistenza immediata!`;
     } finally {
       window.clearTimeout(timeoutId);
     }
