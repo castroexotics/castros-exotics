@@ -1,5 +1,16 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { INITIAL_SITE_CONTENT, type SiteContent } from '../data/siteContent';
+import {
+  clearStoredGithubPat,
+  dataUrlToBase64,
+  getStoredGithubPat,
+  listGithubMediaAssets,
+  pushChangesToGithub,
+  resolveContentPreviewUrls,
+  sanitizeUploadFilename,
+  setStoredGithubPat,
+  type PendingGithubPhoto,
+} from '../utils/githubSync';
 
 export type DevEditorTab = 'home' | 'products' | 'categories' | 'site' | 'media' | 'bot' | 'security';
 
@@ -23,6 +34,24 @@ export interface CmsAssetEntry {
   mtimeMs: number;
 }
 
+export interface GithubCommitMeta {
+  sha: string;
+  shortSha: string;
+  url: string;
+  uploadedPhotosCount: number;
+  pushedAt: string;
+}
+
+export interface SavePublishResult {
+  ok: boolean;
+  target?: 'github' | 'server' | 'local-draft';
+  message?: string;
+  error?: string;
+  commitUrl?: string;
+  shortSha?: string;
+  uploadedPhotosCount?: number;
+}
+
 interface SiteContentContextValue {
   content: SiteContent;
   /** True ONLY when the Owner is authenticated (or in local dev mode while not previewing as visitor) */
@@ -31,6 +60,13 @@ interface SiteContentContextValue {
   isAuthenticatedOwner: boolean;
   isDefaultPassword: boolean;
   hasLiveServer: boolean;
+  githubToken: string;
+  hasGithubToken: boolean;
+  setGithubToken: (token: string) => void;
+  clearGithubToken: () => void;
+  pendingGithubPhotosCount: number;
+  lastGithubCommit: GithubCommitMeta | null;
+  lastSaveSummary: string | null;
   visitorPreviewMode: boolean;
   setVisitorPreviewMode: React.Dispatch<React.SetStateAction<boolean>>;
   maintenancePreview: boolean;
@@ -63,7 +99,9 @@ interface SiteContentContextValue {
   updateContent: (updater: (prev: SiteContent) => SiteContent) => void;
   getByPath: (path: string) => unknown;
   setByPath: (path: string, value: unknown) => void;
+  getPublishableContent: () => SiteContent;
   openProductInEditor: (productId: string) => void;
+  publishChanges: () => Promise<SavePublishResult>;
   saveToDisk: () => Promise<boolean>;
   fetchMediaAssets: () => Promise<CmsAssetEntry[]>;
   uploadMediaFile: (file: File) => Promise<{ ok: boolean; url?: string; error?: string }>;
@@ -120,6 +158,25 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       return '';
     }
   });
+  const [githubToken, setGithubTokenState] = useState<string>(() => getStoredGithubPat());
+  const hasGithubToken = githubToken.trim().length > 0;
+  const pendingGithubPhotosRef = useRef<Map<string, PendingGithubPhoto>>(new Map());
+  const publishedPreviewAliasRef = useRef<Map<string, string>>(new Map());
+  const [pendingGithubPhotosCount, setPendingGithubPhotosCount] = useState<number>(0);
+  const [lastGithubCommit, setLastGithubCommit] = useState<GithubCommitMeta | null>(null);
+  const [lastSaveSummary, setLastSaveSummary] = useState<string | null>(null);
+
+  const setGithubToken = useCallback((nextToken: string) => {
+    const cleaned = nextToken.trim();
+    setGithubTokenState(cleaned);
+    setStoredGithubPat(cleaned);
+    setSaveError(null);
+  }, []);
+
+  const clearGithubToken = useCallback(() => {
+    setGithubTokenState('');
+    clearStoredGithubPat();
+  }, []);
   const [isAuthenticatedOwner, setIsAuthenticatedOwner] = useState<boolean>(false);
   const [isDefaultPassword, setIsDefaultPassword] = useState<boolean>(false);
   const [hasLiveServer, setHasLiveServer] = useState<boolean>(false);
@@ -415,8 +472,18 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
   );
 
   const isDirty = useMemo(() => {
-    return JSON.stringify(content) !== JSON.stringify(savedSnapshot);
-  }, [content, savedSnapshot]);
+    return pendingGithubPhotosCount > 0 || JSON.stringify(content) !== JSON.stringify(savedSnapshot);
+  }, [content, savedSnapshot, pendingGithubPhotosCount]);
+
+  const getPublishableContent = useCallback((): SiteContent => {
+    const aliasMap = new Map<string, string>(publishedPreviewAliasRef.current);
+    for (const photo of pendingGithubPhotosRef.current.values()) {
+      if (photo.previewUrl !== photo.publicUrl) {
+        aliasMap.set(photo.previewUrl, photo.publicUrl);
+      }
+    }
+    return resolveContentPreviewUrls(content, aliasMap);
+  }, [content]);
 
   const updateContent = useCallback((updater: (prev: SiteContent) => SiteContent) => {
     setSaveError(null);
@@ -466,115 +533,277 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return h;
   }, [adminToken]);
 
-  const saveToDisk = useCallback(async (): Promise<boolean> => {
-    if (!isDev) return false;
+  const publishChanges = useCallback(async (): Promise<SavePublishResult> => {
+    if (!isDev) {
+      return { ok: false, error: 'Modalità Proprietario non attiva.' };
+    }
     setIsSaving(true);
     setSaveError(null);
     try {
-      // 1. Primary unified endpoint: works in BOTH production (custom domain) and local dev!
-      const endpoints = ['/api/cms/save', ...(isLocalDev ? ['/__dev-cms/save'] : [])];
-      let lastErr = 'Impossibile salvare sul server';
+      const publishableContent = getPublishableContent();
+      const contentJson = `${JSON.stringify(publishableContent, null, 2)}\n`;
+      const trimmedGhToken = githubToken.trim();
+      const pendingPhotos = Array.from(pendingGithubPhotosRef.current.values());
 
-      for (const ep of endpoints) {
-        try {
-          const res = await fetch(ep, {
-            method: 'POST',
-            headers: authHeaders(),
-            body: JSON.stringify(content),
-          });
-          const json = (await res.json()) as { ok?: boolean; savedAt?: string; error?: string };
-          if (res.ok && json.ok) {
-            setSavedSnapshot(deepClone(content));
-            setLastSavedAt(json.savedAt ?? new Date().toISOString());
-            try {
-              localStorage.removeItem(LOCAL_STATIC_DRAFT_KEY);
-            } catch {
-              /* ignore */
+      // 1. If a local/live Node server is running, keep local disk in sync too
+      let localSavedOk = false;
+      let localSavedAt: string | null = null;
+      let lastLocalErr = 'Impossibile salvare sul server locale';
+
+      if (isLocalDev || hasLiveServer) {
+        const endpoints = ['/api/cms/save', ...(isLocalDev ? ['/__dev-cms/save'] : [])];
+        for (const ep of endpoints) {
+          try {
+            const res = await fetch(ep, {
+              method: 'POST',
+              headers: authHeaders(),
+              body: contentJson,
+            });
+            const ctype = res.headers.get('content-type') || '';
+            if (!ctype.includes('application/json')) {
+              lastLocalErr = `Endpoint ${ep} non disponibile (HTTP ${res.status})`;
+              continue;
             }
-            return true;
+            const json = (await res.json()) as { ok?: boolean; savedAt?: string; error?: string };
+            if (res.ok && json.ok) {
+              localSavedOk = true;
+              localSavedAt = json.savedAt ?? new Date().toISOString();
+              break;
+            }
+            lastLocalErr = json.error || `Errore HTTP ${res.status}`;
+            if (res.status === 401) break;
+          } catch (err) {
+            lastLocalErr = err instanceof Error ? err.message : lastLocalErr;
           }
-          lastErr = json.error || `Errore HTTP ${res.status}`;
-          if (res.status === 401) break;
-        } catch (err) {
-          lastErr = err instanceof Error ? err.message : lastErr;
         }
       }
 
-      // 2. Fallback for static-only hosting (saves locally in browser + notifies owner to export JSON)
+      // 2. If GitHub PAT is configured in browser localStorage, push atomically to castroexotics/castros-exotics (main)
+      if (trimmedGhToken) {
+        const ghRes = await pushChangesToGithub({
+          token: trimmedGhToken,
+          contentJson,
+          pendingPhotos,
+        });
+        if (!ghRes.ok || !ghRes.commitSha || !ghRes.shortSha || !ghRes.commitUrl) {
+          const errMsg = ghRes.error || 'Push su GitHub fallito.';
+          setSaveError(errMsg);
+          return { ok: false, error: errMsg };
+        }
+
+        // Preserve previewUrl -> publicUrl aliases so active tab previews stay intact and future saves never emit blob: URLs
+        for (const photo of pendingPhotos) {
+          if (photo.previewUrl !== photo.publicUrl) {
+            publishedPreviewAliasRef.current.set(photo.previewUrl, photo.publicUrl);
+          }
+        }
+        pendingGithubPhotosRef.current.clear();
+        setPendingGithubPhotosCount(0);
+
+        const nowIso = new Date().toISOString();
+        const uploadedCount = ghRes.uploadedPhotosCount ?? 0;
+        setSavedSnapshot(deepClone(content));
+        setLastSavedAt(nowIso);
+        setLastGithubCommit({
+          sha: ghRes.commitSha,
+          shortSha: ghRes.shortSha,
+          url: ghRes.commitUrl,
+          uploadedPhotosCount: uploadedCount,
+          pushedAt: nowIso,
+        });
+        try {
+          localStorage.removeItem(LOCAL_STATIC_DRAFT_KEY);
+        } catch {
+          /* ignore */
+        }
+
+        const photoSuffix =
+          uploadedCount > 0 ? ` + ${uploadedCount} ${uploadedCount === 1 ? 'foto' : 'foto'}` : '';
+        const summary = `Pubblicato su GitHub (${ghRes.shortSha}${photoSuffix})! Cloudflare aggiornerà il sito in ~30-60s.`;
+        setLastSaveSummary(summary);
+        return {
+          ok: true,
+          target: 'github',
+          message: summary,
+          commitUrl: ghRes.commitUrl,
+          shortSha: ghRes.shortSha,
+          uploadedPhotosCount: uploadedCount,
+        };
+      }
+
+      // 3. No GitHub PAT configured: if local server save succeeded, complete cleanly
+      if (localSavedOk) {
+        setSavedSnapshot(deepClone(content));
+        setLastSavedAt(localSavedAt ?? new Date().toISOString());
+        try {
+          localStorage.removeItem(LOCAL_STATIC_DRAFT_KEY);
+        } catch {
+          /* ignore */
+        }
+        const summary = 'Modifiche salvate in locale! (Configura un GitHub Token in Accesso per inviarle anche su GitHub.)';
+        setLastSaveSummary(summary);
+        return { ok: true, target: 'server', message: summary };
+      }
+
+      // 4. Static-only hosting without GitHub PAT: save draft in browser localStorage and remind owner
       if (!isLocalDev && !hasLiveServer) {
         try {
-          localStorage.setItem(LOCAL_STATIC_DRAFT_KEY, JSON.stringify(content));
+          localStorage.setItem(LOCAL_STATIC_DRAFT_KEY, JSON.stringify(publishableContent));
           setSavedSnapshot(deepClone(content));
           setLastSavedAt(new Date().toISOString());
-          return true;
+          const summary =
+            'Salvato solo in bozza su questo browser. Inserisci il tuo GitHub Token nella scheda Accesso per pubblicare online su GitHub.';
+          setLastSaveSummary(summary);
+          return { ok: true, target: 'local-draft', message: summary };
         } catch {
           /* ignore */
         }
       }
 
-      throw new Error(lastErr);
+      throw new Error(lastLocalErr);
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Impossibile salvare il file');
-      return false;
+      const msg = err instanceof Error ? err.message : 'Impossibile salvare le modifiche';
+      setSaveError(msg);
+      return { ok: false, error: msg };
     } finally {
       setIsSaving(false);
     }
-  }, [isDev, isLocalDev, hasLiveServer, authHeaders, content]);
+  }, [isDev, isLocalDev, hasLiveServer, githubToken, authHeaders, content, getPublishableContent]);
+
+  const saveToDisk = useCallback(async (): Promise<boolean> => {
+    const res = await publishChanges();
+    return res.ok;
+  }, [publishChanges]);
 
   const fetchMediaAssets = useCallback(async (): Promise<CmsAssetEntry[]> => {
-    const endpoints = ['/api/cms/assets', ...(isLocalDev ? ['/__dev-cms/assets'] : [])];
-    for (const ep of endpoints) {
-      try {
-        const headers: Record<string, string> = {};
-        if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
-        const res = await fetch(ep, { headers });
-        if (!res.ok) continue;
-        const json = (await res.json()) as { ok?: boolean; assets?: CmsAssetEntry[] };
-        if (json.ok && Array.isArray(json.assets)) return json.assets;
-      } catch {
-        /* try next */
+    const stagedAssets: CmsAssetEntry[] = Array.from(pendingGithubPhotosRef.current.values()).map((p) => ({
+      url: p.previewUrl,
+      name: `${p.name} (in coda GitHub)`,
+      folder: 'uploads',
+      size: p.size,
+      mtimeMs: p.mtimeMs,
+    }));
+
+    const mergeUnique = (baseList: CmsAssetEntry[]): CmsAssetEntry[] => {
+      const seen = new Set<string>();
+      const out: CmsAssetEntry[] = [];
+      for (const item of [...stagedAssets, ...baseList]) {
+        if (seen.has(item.url)) continue;
+        seen.add(item.url);
+        out.push(item);
+      }
+      return out;
+    };
+
+    if (isLocalDev || hasLiveServer) {
+      const endpoints = ['/api/cms/assets', ...(isLocalDev ? ['/__dev-cms/assets'] : [])];
+      for (const ep of endpoints) {
+        try {
+          const headers: Record<string, string> = {};
+          if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
+          const res = await fetch(ep, { headers });
+          const ctype = res.headers.get('content-type') || '';
+          if (!res.ok || !ctype.includes('application/json')) continue;
+          const json = (await res.json()) as { ok?: boolean; assets?: CmsAssetEntry[] };
+          if (json.ok && Array.isArray(json.assets)) return mergeUnique(json.assets);
+        } catch {
+          /* try next */
+        }
       }
     }
-    return [];
-  }, [adminToken, isLocalDev]);
+
+    const ghAssets = await listGithubMediaAssets(githubToken);
+    return mergeUnique(ghAssets);
+  }, [adminToken, isLocalDev, hasLiveServer, githubToken]);
 
   const uploadMediaFile = useCallback(
     async (file: File): Promise<{ ok: boolean; url?: string; error?: string }> => {
       if (!file.type.startsWith('image/')) {
         return { ok: false, error: 'Seleziona un file immagine valido (JPG, PNG, WEBP, AVIF, GIF).' };
       }
+      if (file.size > 15 * 1024 * 1024) {
+        return { ok: false, error: 'Immagine troppo grande (max 15 MB). Comprimila leggermente prima di caricarla.' };
+      }
+
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result));
         reader.onerror = () => reject(new Error('Impossibile leggere il file'));
         reader.readAsDataURL(file);
       });
-      const endpoints = ['/api/cms/upload-image', ...(isLocalDev ? ['/__dev-cms/upload-image'] : [])];
-      let lastErr = 'Errore durante il caricamento';
-      for (const ep of endpoints) {
-        try {
-          const res = await fetch(ep, {
-            method: 'POST',
-            headers: authHeaders(),
-            body: JSON.stringify({ filename: file.name, dataUrl }),
-          });
-          const json = (await res.json()) as { ok?: boolean; url?: string; error?: string };
-          if (res.ok && json.ok && json.url) {
-            return { ok: true, url: json.url };
+      const base64 = dataUrlToBase64(dataUrl);
+
+      // 1. Try local/live server upload first if available
+      if (isLocalDev || hasLiveServer) {
+        const endpoints = ['/api/cms/upload-image', ...(isLocalDev ? ['/__dev-cms/upload-image'] : [])];
+        for (const ep of endpoints) {
+          try {
+            const res = await fetch(ep, {
+              method: 'POST',
+              headers: authHeaders(),
+              body: JSON.stringify({ filename: file.name, dataUrl }),
+            });
+            const ctype = res.headers.get('content-type') || '';
+            if (!ctype.includes('application/json')) continue;
+            const json = (await res.json()) as { ok?: boolean; url?: string; error?: string };
+            if (res.ok && json.ok && json.url) {
+              const filename = json.url.split('/').pop() || sanitizeUploadFilename(file.name, file.type);
+              pendingGithubPhotosRef.current.set(json.url, {
+                previewUrl: json.url,
+                publicUrl: json.url,
+                repoPath: `public${json.url.startsWith('/') ? json.url : `/${json.url}`}`,
+                base64,
+                name: filename,
+                size: file.size,
+                mtimeMs: Date.now(),
+              });
+              setPendingGithubPhotosCount(pendingGithubPhotosRef.current.size);
+              return { ok: true, url: json.url };
+            }
+            if (res.status === 401) {
+              return { ok: false, error: json.error || 'Sessione scaduta (401).' };
+            }
+          } catch {
+            /* fallback below */
           }
-          lastErr = json.error || `Errore HTTP ${res.status}`;
-          if (res.status === 401) break;
-        } catch (err) {
-          lastErr = err instanceof Error ? err.message : lastErr;
         }
       }
-      return { ok: false, error: lastErr };
+
+      // 2. Static hosting (Cloudflare Pages) / GitHub Direct Mode:
+      // Stage photo in memory with instant blob: preview URL and deterministic public/assets/uploads/ path
+      const safeName = sanitizeUploadFilename(file.name, file.type);
+      const publicUrl = `/assets/uploads/${safeName}`;
+      const repoPath = `public/assets/uploads/${safeName}`;
+      const previewUrl = URL.createObjectURL(file);
+
+      pendingGithubPhotosRef.current.set(previewUrl, {
+        previewUrl,
+        publicUrl,
+        repoPath,
+        base64,
+        name: safeName,
+        size: file.size,
+        mtimeMs: Date.now(),
+      });
+      setPendingGithubPhotosCount(pendingGithubPhotosRef.current.size);
+      return { ok: true, url: previewUrl };
     },
-    [authHeaders, isLocalDev],
+    [authHeaders, isLocalDev, hasLiveServer],
   );
 
   const discardChanges = useCallback(() => {
     setSaveError(null);
+    for (const photo of pendingGithubPhotosRef.current.values()) {
+      if (photo.previewUrl.startsWith('blob:') && !publishedPreviewAliasRef.current.has(photo.previewUrl)) {
+        try {
+          URL.revokeObjectURL(photo.previewUrl);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    pendingGithubPhotosRef.current.clear();
+    setPendingGithubPhotosCount(0);
     setContent(deepClone(savedSnapshot));
   }, [savedSnapshot]);
 
@@ -591,6 +820,13 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       isAuthenticatedOwner,
       isDefaultPassword,
       hasLiveServer,
+      githubToken,
+      hasGithubToken,
+      setGithubToken,
+      clearGithubToken,
+      pendingGithubPhotosCount,
+      lastGithubCommit,
+      lastSaveSummary,
       visitorPreviewMode,
       setVisitorPreviewMode,
       maintenancePreview,
@@ -623,7 +859,9 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       updateContent,
       getByPath,
       setByPath,
+      getPublishableContent,
       openProductInEditor,
+      publishChanges,
       saveToDisk,
       fetchMediaAssets,
       uploadMediaFile,
@@ -637,6 +875,13 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       isAuthenticatedOwner,
       isDefaultPassword,
       hasLiveServer,
+      githubToken,
+      hasGithubToken,
+      setGithubToken,
+      clearGithubToken,
+      pendingGithubPhotosCount,
+      lastGithubCommit,
+      lastSaveSummary,
       visitorPreviewMode,
       maintenancePreview,
       authModalOpen,
@@ -663,7 +908,9 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       updateContent,
       getByPath,
       setByPath,
+      getPublishableContent,
       openProductInEditor,
+      publishChanges,
       saveToDisk,
       fetchMediaAssets,
       uploadMediaFile,
