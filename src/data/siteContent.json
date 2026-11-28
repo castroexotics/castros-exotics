@@ -1,0 +1,2010 @@
+{
+  "brand": {
+    "name": "Castro's Exotics",
+    "tagline": "Breeding your Dreams.",
+    "pillars": [
+      "Selezione",
+      "Qualità",
+      "Purezza"
+    ],
+    "yearsExperience": 12,
+    "rating": 4.9,
+    "reviewsCount": 7,
+    "googleReviewsUrl": "https://www.google.com/maps/place/Castro's+Exotics/@41.29085,12.71216,6z/data=!4m8!3m7!1s0x132cef5dfafccaf7:0x6a9e45389996e776!8m2!3d41.29085!4d12.71216!9m1!1b1!16s%2Fg%2F11x0l41dnl",
+    "emailOrders": "castrosexotics@gmail.com",
+    "whatsappNumber": "+39 388 998 6430",
+    "whatsappDigits": "393889986430",
+    "address": "Rimini, Italia",
+    "pickupNote": "Ritiro a mano in sede zona Rimini esclusivamente su appuntamento",
+    "logoImage": "/assets/logo-new.png",
+    "wordmarkSubtitle": "Breeding Your Dreams",
+    "footerWordmarkSubtitle": "Selezione • Qualità • Purezza",
+    "socials": {
+      "instagram": "https://www.instagram.com/castro.exotics/",
+      "youtube": "https://www.youtube.com/@castrosexotics",
+      "tiktok": "https://www.tiktok.com/@castrosexotics",
+      "facebook": "https://www.facebook.com/profile.php?id=61550964282556&locale=it_IT"
+    },
+    "shipping": {
+      "flatRate": 15,
+      "freeThreshold": 100,
+      "minOrder": 25,
+      "days": "Lunedì e Martedì",
+      "lagMinTemp": 18,
+      "lagMaxTemp": 26,
+      "depositPercent": 50,
+      "installmentMin": 300
+    }
+  },
+  "navbar": {
+    "announcementIt": "PRENOTAZIONI APERTE PER VERONA REPTILES • 04/10/2026 — SPEDIZIONE GRATUITA DA €100",
+    "announcementEn": "PRE-ORDERS OPEN FOR VERONA REPTILES • 04/10/2026 — FREE EU SHIPPING OVER €100",
+    "announcementCtaIt": "PRENOTA RITIRO",
+    "announcementCtaEn": "BOOK FAIR PICKUP"
+  },
+  "hero": {
+    "backgroundImage": "/assets/hero-tarantula.jpg",
+    "backgroundAlt": "Macro fotografica di migale — Castro's Exotics",
+    "eyebrowIt": "Dal 2014 • Selezione, Qualità, Purezza",
+    "eyebrowEn": "Est. 2014 • Selection, Quality, Purity",
+    "titleLine1It": "ARTROPODI & RETTILI",
+    "titleLine2It": "EXOTICI D'ÉLITE",
+    "titleLine1En": "ELITE EXOTIC",
+    "titleLine2En": "ARTHROPODS & REPTILES",
+    "descIt": "Gechi selezionati, artropodi CB e substrati bioattivi dal nostro allevamento.",
+    "descEn": "Selected geckos, captive-bred arthropods & artisan bioactive substrates.",
+    "ctaPrimaryIt": "Esplora il Catalogo",
+    "ctaPrimaryEn": "Explore Catalog",
+    "ctaSecondaryIt": "Fiere 2026",
+    "ctaSecondaryEn": "2026 Expos",
+    "specPlateLabel": "SPECIMEN EMBLEM • CB SELECTION",
+    "specPlateTitle": "Correlophus & Rhacodactylus",
+    "specPlateMeta": "Linee Ferdinand Zuurmond, Rose Pink, Mooncake & Egzo City • Ritiro Rimini & Fiere EU",
+    "trustItems": [
+      {
+        "id": "trust-1",
+        "label": "12+ Anni di Esperienza",
+        "sub": "Allevamento selettivo"
+      },
+      {
+        "id": "trust-2",
+        "label": "Corriere Termico 24/48h",
+        "sub": "Gratis da €100"
+      },
+      {
+        "id": "trust-3",
+        "label": "Supporto Post-Vendita a Vita",
+        "sub": "Consulenza diretta"
+      },
+      {
+        "id": "trust-4",
+        "label": "4.9 ★ Google • Garanzia LAG",
+        "sub": "18°C–26°C"
+      }
+    ]
+  },
+  "bento": {
+    "eyebrow": "Esplora l'Allevamento",
+    "title": "Categorie",
+    "subtitle": "Scegli una macro-categoria",
+    "ctaLabel": "Scopri",
+    "items": [
+      {
+        "id": "rettili",
+        "tag": "HOLDBACK & BREEDERS",
+        "title": "Rettili",
+        "subtitle": "Gechi selezionati di alta genealogia, linee dai migliori allevamenti al mondo",
+        "image": "/assets/hero-gecko-red-bicolor-natural.jpg",
+        "size": "md"
+      },
+      {
+        "id": "aracnidi",
+        "tag": "MIGALI, SCORPIONI & RAGNI",
+        "title": "Aracnidi",
+        "subtitle": "Migali, ragni saltatori, scorpioni e amblipigi",
+        "image": "/assets/banner-arthropods.jpg",
+        "size": "md"
+      },
+      {
+        "id": "artropodi",
+        "tag": "BIOATTIVO & COLLEZIONE",
+        "title": "Artropodi",
+        "subtitle": "Isopodi da collezione, millepiedi e blatte ornamentali",
+        "image": "/assets/products/cubaris-papaya.webp",
+        "size": "md"
+      },
+      {
+        "id": "acquatici",
+        "tag": "LINEE D’ACQUA DOLCE",
+        "title": "Animali Acquatici",
+        "subtitle": "Poecilidi selezionati e Neocaridine per acquari vivi",
+        "image": "/assets/categories/poecilidi.jpg",
+        "size": "md"
+      },
+      {
+        "id": "starter-kit",
+        "tag": "PRONTI PER INIZIARE",
+        "title": "Starter Kit",
+        "subtitle": "Terrari completi chiavi in mano per iniziare al meglio",
+        "image": "/assets/categories/starter-kit.jpg",
+        "size": "md"
+      },
+      {
+        "id": "terraristica",
+        "tag": "FORMULA CASTRO’S",
+        "title": "Terraristica, Piante & Accessori",
+        "subtitle": "Substrati naturali, sfondi bioattivi, calcio e piante vive",
+        "image": "/assets/categories/piante.jpg",
+        "size": "md"
+      },
+      {
+        "id": "galleria",
+        "tag": "GALLERIA FOTOGRAFICA",
+        "title": "Allevamento & Fiere",
+        "subtitle": "Entra dietro le quinte del nostro allevamento, dei terrari bioattivi e degli stand in fiera",
+        "image": "/assets/banner-arthropods.jpg",
+        "size": "wide",
+        "targetSection": "galleria"
+      }
+    ]
+  },
+  "catalogSection": {
+    "eyebrow": "Catalogo",
+    "title": "Disponibilità Attuali"
+  },
+  "substratesBanner": {
+    "eyebrow": "Linea Bioattiva",
+    "title": "Substrati Professionali",
+    "ctaLabel": "Tutti i substrati",
+    "visualImage": "/assets/banner-arthropods.jpg",
+    "visualAlt": "Terrario bioattivo con migale su substrato professionale Castro's Exotics",
+    "visualTag": "100% NATURALI",
+    "visualTitle": "La Base per Terrari Che Vivono Davvero.",
+    "visualDesc": "Miscele testate ogni giorno nel nostro allevamento, prive di chimica."
+  },
+  "shippingSection": {
+    "eyebrow": "Spedizioni & LAG",
+    "title": "Logistica Termica 24/48h",
+    "subtitle": "Box in polistirolo, protezione termica stagionale e corriere espresso tracciato.",
+    "cards": [
+      {
+        "id": "ship-1",
+        "title": "€15 Fissi • Gratis da €100",
+        "text": "Box termico e heatpack/icepack inclusi. Ordine minimo spedizione €25."
+      },
+      {
+        "id": "ship-2",
+        "title": "Invii Lunedì & Martedì",
+        "text": "Partenze inizio settimana per evitare soste in deposito nel weekend."
+      },
+      {
+        "id": "ship-3",
+        "title": "Garanzia LAG con Video",
+        "text": "Arrivo vivo garantito tra 18°C e 26°C con video unboxing continuo."
+      },
+      {
+        "id": "ship-4",
+        "title": "Vertebrati Solo a Mano",
+        "text": "Ritiro in sede (Rimini) o in fiera con caparra 50% (rate oltre €300)."
+      }
+    ],
+    "simulatorEyebrow": "Finestra Termica LAG",
+    "simulatorTitle": "Simulatore Temperatura",
+    "simulatorDesc": "Verifica la copertura LAG (18°C – 26°C) in base al meteo della tua zona."
+  },
+  "breedersShowcase": {
+    "eyebrow": "Programma Genetico 2026",
+    "title": "Riproduttori & Coppie 2026",
+    "subtitle": "I nostri esemplari riproduttori selezionati e i progetti di accoppiamento ufficiali della stagione 2026.",
+    "currentYear": 2026,
+    "pairs": [
+      {
+        "id": "pair-bn-26-01",
+        "code": "BN-26-01",
+        "year": 2026,
+        "title": "Black Night Pure × Black Night Mack Snow",
+        "scientificName": "Eublepharis macularius",
+        "status": "incubating",
+        "goal": "Nascite attese: Pure Black Night & Black Night Mack Snow alta saturazione melanica",
+        "notes": "Progetto principale 2026 da sangue Ferdinand Zuurmond con selezione su nero uniforme e coda piena.",
+        "sire": {
+          "name": "Zuurmond BN-M01",
+          "morph": "Pure Black Night",
+          "year": "CB 2022",
+          "lineage": "Ferdinand Zuurmond Bloodline",
+          "image": ""
+        },
+        "dame": {
+          "name": "Nyx BN-F02",
+          "morph": "Black Night Mack Snow",
+          "year": "CB 2023",
+          "lineage": "Castro's Exotics Holdback",
+          "image": ""
+        }
+      },
+      {
+        "id": "pair-ch-26-02",
+        "code": "CH-26-02",
+        "year": 2026,
+        "title": "Chahoua GT High Red \"B\" × \"C04\"",
+        "scientificName": "Mniarogekko chahoua",
+        "status": "pairing",
+        "goal": "Nascite attese: Grande Terre High Red / Rose Pink con collarino bianco marcato",
+        "notes": "Accoppiamento confermato per la stagione 2026. Genetica europea d'élite ad altissima carica rossa.",
+        "sire": {
+          "name": "Maschio \"B\" — Red Crown",
+          "morph": "Grande Terre High Red",
+          "year": "CB 2021",
+          "lineage": "Rose Pink Bloodline",
+          "image": ""
+        },
+        "dame": {
+          "name": "Femmina \"C04\" — Scarlet",
+          "morph": "Grande Terre High Red",
+          "year": "CB 2022",
+          "lineage": "Egzo City / Mooncake",
+          "image": ""
+        }
+      },
+      {
+        "id": "pair-au-26-03",
+        "code": "AU-26-03",
+        "year": 2026,
+        "title": "Red Stripe Red Base × Crimson Blotch",
+        "scientificName": "Rhacodactylus auriculatus",
+        "status": "expected",
+        "goal": "Nascite attese: Super Red Stripe su base rossa profonda e struttura massiccia",
+        "notes": "Due riproduttori holdback con saturazione estrema già da giovani e pattern simmetrico.",
+        "sire": {
+          "name": "Ares AU-M01",
+          "morph": "Red Stripe Red Base",
+          "year": "CB 2022",
+          "lineage": "Linea Europea Selezionata",
+          "image": ""
+        },
+        "dame": {
+          "name": "Rubina AU-F03",
+          "morph": "Super Red Blotch",
+          "year": "CB 2022",
+          "lineage": "Castro's Red Project",
+          "image": ""
+        }
+      },
+      {
+        "id": "pair-bn-26-04",
+        "code": "BN-26-04",
+        "year": 2026,
+        "title": "Black Night Holdback × Dark Project F2",
+        "scientificName": "Eublepharis macularius",
+        "status": "planned",
+        "goal": "Nascite attese: Pure Black Night F3 con riduzione massima dello spotting",
+        "notes": "Progetto pianificato primavera/estate 2026 per consolidare struttura e melanismo profondo.",
+        "sire": {
+          "name": "Obsidian BN-M04",
+          "morph": "Pure Black Night",
+          "year": "CB 2023",
+          "lineage": "Zuurmond × Castro's",
+          "image": ""
+        },
+        "dame": {
+          "name": "Eclipse BN-F05",
+          "morph": "Black Night Solid Dark",
+          "year": "CB 2023",
+          "lineage": "Castro's Dark Selection",
+          "image": ""
+        }
+      }
+    ],
+    "breeders": [
+      {
+        "id": "breeder-bn-m01",
+        "code": "BN-M01",
+        "name": "Zuurmond Pure Black Night",
+        "scientificName": "Eublepharis macularius",
+        "morph": "Pure Black Night",
+        "sex": "M",
+        "year": "CB 2022",
+        "lineage": "Ferdinand Zuurmond Bloodline",
+        "weight": "78g",
+        "notes": "Maschio fondatore del progetto Black Night. Melanismo compatto e temperamento docile.",
+        "image": "",
+        "featured": true
+      },
+      {
+        "id": "breeder-bn-f02",
+        "code": "BN-F02",
+        "name": "Nyx — Black Night Mack Snow",
+        "scientificName": "Eublepharis macularius",
+        "morph": "Black Night Mack Snow",
+        "sex": "F",
+        "year": "CB 2023",
+        "lineage": "Castro's Exotics Holdback",
+        "weight": "68g",
+        "notes": "Femmina holdback dalla pigmentazione scurissima, protagonista della coppia BN-26-01.",
+        "image": "",
+        "featured": true
+      },
+      {
+        "id": "breeder-ch-m01",
+        "code": "CH-B",
+        "name": "Maschio \"B\" — Grande Terre High Red",
+        "scientificName": "Mniarogekko chahoua",
+        "morph": "GT High Red · White Shoulder",
+        "sex": "M",
+        "year": "CB 2021",
+        "lineage": "Rose Pink Bloodline",
+        "weight": "64g",
+        "notes": "Padre della linea BxC04. Rosso rubino esteso su dorso e fianchi con collarino bianco.",
+        "image": "",
+        "featured": true
+      },
+      {
+        "id": "breeder-ch-f04",
+        "code": "CH-C04",
+        "name": "Femmina \"C04\" — Scarlet GT",
+        "scientificName": "Mniarogekko chahoua",
+        "morph": "GT High Red",
+        "sex": "F",
+        "year": "CB 2022",
+        "lineage": "Egzo City / Mooncake",
+        "weight": "61g",
+        "notes": "Femmina riproduttrice Grande Terre con ottima struttura cranica e forte trasmissione del rosso.",
+        "image": ""
+      },
+      {
+        "id": "breeder-au-m01",
+        "code": "AU-M01",
+        "name": "Ares — Red Stripe Red Base",
+        "scientificName": "Rhacodactylus auriculatus",
+        "morph": "Red Stripe Red Base",
+        "sex": "M",
+        "year": "CB 2022",
+        "lineage": "Linea Europea Selezionata",
+        "weight": "56g",
+        "notes": "Riproduce stripe continui ad altissima saturazione rossa e grande massa corporea.",
+        "image": ""
+      },
+      {
+        "id": "breeder-au-f03",
+        "code": "AU-F03",
+        "name": "Rubina — Crimson Red Base",
+        "scientificName": "Rhacodactylus auriculatus",
+        "morph": "Super Red Blotch",
+        "sex": "F",
+        "year": "CB 2022",
+        "lineage": "Castro's Red Project",
+        "weight": "54g",
+        "notes": "Femmina riproduttrice di base rossa intensa, selezionata per il progetto AU-26-03.",
+        "image": ""
+      }
+    ]
+  },
+  "gallerySection": {
+    "eyebrow": "Dietro le Quinte",
+    "title": "Galleria Allevamento & Fiere",
+    "subtitle": "Uno sguardo reale sui nostri spazi di allevamento, i terrari bioattivi e gli stand ufficiali alle fiere europee.",
+    "items": [
+      {
+        "id": "gal-all-1",
+        "title": "Sala Allevamento Gechi",
+        "category": "allevamento",
+        "location": "Sede Rimini (RN)",
+        "date": "2026",
+        "caption": "Rack climatizzati, illuminazione dedicata e monitoraggio giornaliero di temperatura e umidità.",
+        "image": "",
+        "layout": "standard"
+      },
+      {
+        "id": "gal-all-2",
+        "title": "Terrari Bioattivi & Sfondi Naturali",
+        "category": "allevamento",
+        "location": "Laboratorio Castro's",
+        "date": "2026",
+        "caption": "Allestimenti naturalistici con il nostro sfondo spalmabile, piante vive e microfauna clean-up crew.",
+        "image": "",
+        "layout": "standard"
+      },
+      {
+        "id": "gal-all-3",
+        "title": "Incubazione & Prime Schiuse",
+        "category": "allevamento",
+        "location": "Stagione CB 2026",
+        "date": "2026",
+        "caption": "Dal nostro substrato di incubazione professionale alle prime schiuse di Rhacodactylus ed Eublepharis.",
+        "image": "",
+        "layout": "standard"
+      },
+      {
+        "id": "gal-fiera-1",
+        "title": "Stand Ufficiale — Verona Reptiles",
+        "category": "fiere",
+        "location": "AreaExp — Cerea (VR)",
+        "date": "Verona Reptiles",
+        "caption": "Il nostro tavolo espositivo con esemplari selezionati, ritiri prenotati e consulenza dal vivo.",
+        "image": "",
+        "layout": "standard"
+      },
+      {
+        "id": "gal-fiera-2",
+        "title": "Tavolo Espositivo — Squamata",
+        "category": "fiere",
+        "location": "Ozzano dell'Emilia (BO)",
+        "date": "Squamata",
+        "caption": "Incontri con allevatori e neofiti, consegna a mano dei vertebrati e linea completa di substrati.",
+        "image": "",
+        "layout": "standard"
+      },
+      {
+        "id": "gal-fiera-3",
+        "title": "Trasferta Europea — Terraristika Hamm",
+        "category": "fiere",
+        "location": "Zentralhallen — Hamm (DE)",
+        "date": "Hamm EU Expo",
+        "caption": "Ricerca e scambio delle migliori linee genetiche europee insieme ai top breeder internazionali.",
+        "image": "",
+        "layout": "standard"
+      }
+    ]
+  },
+  "aboutSection": {
+    "eyebrow": "Chi Siamo · La Nostra Storia",
+    "title": "12+ Anni di Selezione, Etica & Passione",
+    "intro": "Castro's Exotics nasce a Rimini dall'esperienza sul campo di Alessandro Castro: allevamento etico di gechi selezionati, aracnidi e artropodi 100% nati in cattività, divulgazione trasparente nelle principali fiere italiane ed europee e supporto diretto prima e dopo ogni adozione.",
+    "image": "/assets/chi-siamo-castro-mantova.jpg",
+    "imageBadge": "EXOTICS PET SHOW · MANTOVA",
+    "founderName": "Alessandro Castro",
+    "founderRole": "Fondatore & Allevatore · Rimini",
+    "quote": "Non alleviamo numeri: curiamo ogni esemplare singolarmente e costruiamo un filo diretto con chi lo accoglie, dal primo terrario alle linee genetiche da collezione.",
+    "stats": [
+      {
+        "value": "12+",
+        "label": "Anni di Allevamento"
+      },
+      {
+        "value": "100% CB",
+        "label": "Nati in Cattività"
+      },
+      {
+        "value": "4.9 ★",
+        "label": "Recensioni Google"
+      },
+      {
+        "value": "A Vita",
+        "label": "Supporto Diretto"
+      }
+    ],
+    "pillars": [
+      {
+        "num": "01",
+        "title": "Selezione Genetica",
+        "text": "Riproduttori certificati e linee europee tracciate con focus su struttura, colore, salute e temperamento."
+      },
+      {
+        "num": "02",
+        "title": "Qualità & Divulgazione",
+        "text": "Stabulazione su misura, substrati bioattivi formulati in sede e dialogo aperto con neofiti ed esperti in fiera e online."
+      },
+      {
+        "num": "03",
+        "title": "Purezza & Tutela",
+        "text": "Zero compromessi sul benessere animale: solo esemplari sani, ambientati e accompagnati da assistenza post-vendita a vita."
+      }
+    ],
+    "bloodlinesLabel": "LINEE GENETICHE:",
+    "bloodlines": [
+      "Ferdinand Zuurmond (Black Night)",
+      "Rose Pink Bloodline",
+      "Mooncake Geckos",
+      "Egzo City Selection",
+      "Grande Terre High Red"
+    ]
+  },
+  "fairsSection": {
+    "eyebrow": "Fiere 2026",
+    "title": "Ritiro a Mano in Fiera",
+    "subtitle": "Prenota con caparra del 50% e ritira al nostro tavolo senza costi di spedizione."
+  },
+  "reviewsSection": {
+    "eyebrow": "Recensioni Verificate Google",
+    "subtitleBadge": "7 recensioni reali su Google"
+  },
+  "youtubeStrip": {
+    "eyebrow": "CANALE YOUTUBE UFFICIALE • @CASTROSEXOTICS",
+    "title": "Guide di Allevamento, Terrari Bioattivi & Dietro le Quinte",
+    "desc": "Scopri come allestire teche per migali, isopodi e gechi direttamente dai nostri video divulgativi.",
+    "ctaLabel": "Vai su YouTube"
+  },
+  "footerSection": {
+    "description": "Allevamento amatoriale italiano specializzato in gechi selezionati, migali, scorpioni, isopodi da collezione e substrati bioattivi professionali. Oltre 12 anni di passione e supporto post-vendita a vita.",
+    "newsletterTitle": "Avvisi Schiuse & Fiere",
+    "newsletterDesc": "Ricevi in anteprima le nuove schiuse CB 2026, le disponibilità limitate di gechi holdback e l'apertura prenotazioni per le fiere.",
+    "copyrightSuffix": "Castro's Exotics — Tutti i diritti riservati. Allevamento etico di esemplari nati in cattività (CB).",
+    "bottomWarning": "I VERTEBRATI NON SI SPEDISCONO • CONSEGNA ESCLUSIVAMENTE A MANO O IN FIERA",
+    "catalogDisclaimer": "Nota informativa — Catalogo vetrina: questo sito ha esclusivamente scopo di catalogo per dare un'idea indicativa delle disponibilità dell'allevamento e non è uno shop online. La funzione carrello è adattata unicamente per comporre e inviare una richiesta d'ordine o prenotazione su WhatsApp, e non costituisce una procedura di checkout né di pagamento online."
+  },
+  "chatbot": {
+    "enabled": true,
+    "name": "Araki",
+    "subtitle": "Aiutante a otto zampe",
+    "welcomeMessage": "Ciao! Sono Araki, la mascotte di Castro's Exotics, nonché, a mio modesto parere, la geniale mente che tira le fila. Dimmi cosa cerchi oggi: un esemplare, attrezzatura o un consiglio tecnico?",
+    "instagramHandle": "@castro.exotics",
+    "instagramUrl": "https://www.instagram.com/castro.exotics/",
+    "youtubeVideos": [
+      {
+        "id": "yt-tarantole-guida",
+        "title": "TARANTOLE: COME SI ALLEVANO? | LA GUIDA DEFINITIVA PER NEOFITI",
+        "url": "https://www.youtube.com/watch?v=UUzZlPn0mR8",
+        "duration": "21:41",
+        "keywords": [
+          "migale",
+          "migali",
+          "tarantola",
+          "tarantole",
+          "aracnide",
+          "aracnidi",
+          "stabulazione migale",
+          "allevare migale",
+          "grammostola",
+          "lasiodora",
+          "pulchripes",
+          "parahybana",
+          "muta",
+          "premuta",
+          "sling",
+          "spiderling"
+        ]
+      },
+      {
+        "id": "yt-top5-migali",
+        "title": "TOP 5 TARANTOLE PER NEOFITI che NON CONOSCI!",
+        "url": "https://www.youtube.com/watch?v=MiNPD8Qj35A",
+        "duration": "22:04",
+        "keywords": [
+          "prima migale",
+          "neofita",
+          "neofiti",
+          "iniziare",
+          "principiante",
+          "principianti",
+          "docile",
+          "migliore migale",
+          "consiglio migale"
+        ]
+      },
+      {
+        "id": "yt-nw-ow",
+        "title": "TARANTOLE NEW WORLD vs OLD WORLD: Tutto Quello Che Devi Sapere!",
+        "url": "https://www.youtube.com/watch?v=Bp1Yn_DZVfs",
+        "duration": "10:58",
+        "keywords": [
+          "new world",
+          "old world",
+          "nuovo mondo",
+          "vecchio mondo",
+          "veleno",
+          "velenose",
+          "peli urticanti",
+          "urticanti",
+          "legge 213",
+          "pericolose",
+          "morso",
+          "aggressiva"
+        ]
+      },
+      {
+        "id": "yt-ragni-saltatori",
+        "title": "RAGNI SALTATORI: Guida completa alla cura e allevamento",
+        "url": "https://www.youtube.com/watch?v=64AlTSWcLRI",
+        "duration": "29:15",
+        "keywords": [
+          "phidippus",
+          "regius",
+          "ragno saltatore",
+          "ragni saltatori",
+          "jumping spider",
+          "saltatore",
+          "saltatori",
+          "starter kit phidippus"
+        ]
+      },
+      {
+        "id": "yt-charinus-acosta",
+        "title": "CHARINUS ACOSTA: Guida completa alla cura e allevamento",
+        "url": "https://www.youtube.com/watch?v=wYHzJhh701M",
+        "duration": "12:38",
+        "keywords": [
+          "charinus",
+          "acosta",
+          "amblipigio",
+          "amblipigi",
+          "amblypygi",
+          "whip spider"
+        ]
+      },
+      {
+        "id": "yt-ceratogyrus",
+        "title": "CERATOGYRUS DARLINGI: Guida completa alla cura e allevamento",
+        "url": "https://www.youtube.com/watch?v=K0wXytlML-s",
+        "duration": "20:12",
+        "keywords": [
+          "ceratogyrus",
+          "darlingi",
+          "baboon",
+          "corno"
+        ]
+      },
+      {
+        "id": "yt-miglior-rettile",
+        "title": "QUAL'É il MIGLIOR RETTILE per INIZIARE? Rispondo alle Vostre domande!",
+        "url": "https://www.youtube.com/watch?v=KUHkEjZy1YQ",
+        "duration": "11:51",
+        "keywords": [
+          "miglior rettile",
+          "primo rettile",
+          "rettile per iniziare",
+          "primo geco",
+          "geco per iniziare",
+          "iniziare rettili"
+        ]
+      },
+      {
+        "id": "yt-geco-leopardino-short",
+        "title": "COME SI TIENE UN GECO LEOPARDINO? In 30 secondi",
+        "url": "https://www.youtube.com/shorts/SaE_vpjBgnU",
+        "duration": "Short 30s",
+        "isShort": true,
+        "keywords": [
+          "geco leopardino",
+          "leopardino",
+          "eublepharis",
+          "macularius",
+          "black night",
+          "mack snow"
+        ]
+      },
+      {
+        "id": "yt-leopardini-2026",
+        "title": "TUTTI I MIEI GECHI LEOPARDINI! - Riproduttori 2026",
+        "url": "https://www.youtube.com/watch?v=B8XcxFXZxN0",
+        "duration": "12:34",
+        "keywords": [
+          "riproduttori",
+          "riproduttori 2026",
+          "black night",
+          "zuurmond",
+          "coppie 2026",
+          "progetti gechi"
+        ]
+      },
+      {
+        "id": "yt-chahoua-short",
+        "title": "COME SI TIENE UN CHAHOUA?",
+        "url": "https://www.youtube.com/shorts/IlOG0BRQT1U",
+        "duration": "Short",
+        "isShort": true,
+        "keywords": [
+          "chahoua",
+          "mniarogekko",
+          "grande terre",
+          "high red",
+          "auriculatus",
+          "rhacodactylus",
+          "neocaledoniani"
+        ]
+      },
+      {
+        "id": "yt-heterometrus-short",
+        "title": "COME SI TIENE UNO SCORPIONE? Guida all'Heterometrus in 30 secondi",
+        "url": "https://www.youtube.com/shorts/C8TQ02kvin0",
+        "duration": "Short 30s",
+        "isShort": true,
+        "keywords": [
+          "scorpione",
+          "scorpioni",
+          "heterometrus",
+          "silenus",
+          "chele"
+        ]
+      },
+      {
+        "id": "yt-cricket-cream",
+        "title": "CRICKET CREAM: Il miglior cibo per gechi?",
+        "url": "https://www.youtube.com/watch?v=QB3K6KnY5C0",
+        "duration": "16:00",
+        "keywords": [
+          "cibo per gechi",
+          "pappa",
+          "cgd",
+          "cricket cream",
+          "dieta gechi",
+          "cosa mangia il geco",
+          "alimentazione gechi"
+        ]
+      },
+      {
+        "id": "yt-fiera-sano",
+        "title": "COME SCEGLIERE UN ANIMALE SANO IN FIERA!",
+        "url": "https://www.youtube.com/shorts/0nNE4BZ2GLY",
+        "duration": "Short",
+        "isShort": true,
+        "keywords": [
+          "fiera",
+          "fiere",
+          "verona reptiles",
+          "squamata",
+          "brixia",
+          "hamm",
+          "scegliere",
+          "animale sano",
+          "acquisto fiera"
+        ]
+      },
+      {
+        "id": "yt-room-tour-2025",
+        "title": "ROOM TOUR 2025 – IL MIO ALLEVAMENTO DI ANIMALI ESOTICI",
+        "url": "https://www.youtube.com/watch?v=NGGFeeWW1y8",
+        "duration": "1:34:00",
+        "keywords": [
+          "room tour",
+          "allevamento",
+          "terrario",
+          "terrari",
+          "bioattivo",
+          "isopodi",
+          "substrato",
+          "substrati",
+          "sfondo",
+          "stanza animali",
+          "chi siete"
+        ]
+      },
+      {
+        "id": "yt-unboxing-rehouse",
+        "title": "APRO un PACCO MISTERIOSO! (UNBOXING + REHOUSE)",
+        "url": "https://www.youtube.com/watch?v=vmXadmZ0rtA",
+        "duration": "25:00",
+        "keywords": [
+          "rehouse",
+          "travaso",
+          "spostare",
+          "unboxing",
+          "pacco",
+          "spedizione",
+          "arrivo",
+          "acclimatazione"
+        ]
+      },
+      {
+        "id": "yt-litoria",
+        "title": "COME SI TIENE UNA RANA? LITORIA CAERULEA",
+        "url": "https://www.youtube.com/shorts/uD-ezUxXFo8",
+        "duration": "Short",
+        "isShort": true,
+        "keywords": [
+          "rana",
+          "rane",
+          "litoria",
+          "caerulea",
+          "anfibi",
+          "anfibio"
+        ]
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "all",
+      "label": "Tutto il Catalogo",
+      "labelEn": "Full Catalog",
+      "subtitle": "Tutti gli esemplari e i prodotti"
+    },
+    {
+      "id": "ciliatus",
+      "macroId": "rettili",
+      "label": "Ciliatus",
+      "labelEn": "Crested Geckos",
+      "subtitle": "Correlophus ciliatus e gechi arboricoli della Nuova Caledonia",
+      "image": "/assets/hero-gecko-red-bicolor-natural.jpg"
+    },
+    {
+      "id": "chahoua",
+      "macroId": "rettili",
+      "label": "Chahoua",
+      "labelEn": "Chahoua Geckos",
+      "subtitle": "Mniarogekko chahoua Grande Terre & Pine Island da linee europee",
+      "image": "/assets/products/chahoua-red.jpg"
+    },
+    {
+      "id": "leopardini",
+      "macroId": "rettili",
+      "label": "Leopardini",
+      "labelEn": "Leopard Geckos",
+      "subtitle": "Eublepharis macularius Black Night e linee dark selezionate",
+      "image": "/assets/products/black-night-male.jpg"
+    },
+    {
+      "id": "lugubris",
+      "macroId": "rettili",
+      "label": "Lugubris",
+      "labelEn": "Mourning Geckos",
+      "subtitle": "Lepidodactylus lugubris sociali e partenogenetici per bioattivi",
+      "image": "/assets/products/lugubris.jpg"
+    },
+    {
+      "id": "migali",
+      "macroId": "aracnidi",
+      "label": "Migali / Tarantole",
+      "labelEn": "Tarantulas",
+      "subtitle": "Migali nate in cattività per neofiti e collezionisti",
+      "image": "/assets/products/grammostola.jpg"
+    },
+    {
+      "id": "true-spiders",
+      "macroId": "aracnidi",
+      "label": "True Spiders",
+      "labelEn": "True Spiders",
+      "subtitle": "Ragni saltatori e specie araneomorfe selezionate",
+      "image": "/assets/categories/true-spiders.jpg"
+    },
+    {
+      "id": "scorpioni",
+      "macroId": "aracnidi",
+      "label": "Scorpioni",
+      "labelEn": "Scorpions",
+      "subtitle": "Scorpioni forestali CB robusti e affascinanti",
+      "image": "/assets/products/heterometrus.jpg"
+    },
+    {
+      "id": "amblypygi",
+      "macroId": "aracnidi",
+      "label": "Amblypygi",
+      "labelEn": "Whip Spiders",
+      "subtitle": "Predatori notturni privi di veleno nati in cattività",
+      "image": "/assets/products/charinus.jpg"
+    },
+    {
+      "id": "isopodi",
+      "macroId": "artropodi",
+      "label": "Isopodi",
+      "labelEn": "Isopods",
+      "subtitle": "Colonie Cubaris, Armadillidium e spazzini bioattivi",
+      "image": "/assets/products/cubaris-papaya.webp"
+    },
+    {
+      "id": "millepiedi",
+      "macroId": "artropodi",
+      "label": "Millepiedi",
+      "labelEn": "Millipedes",
+      "subtitle": "Spirostreptus e diplopodi detritivori pacifici CB",
+      "image": "/assets/products/spirostreptus.webp"
+    },
+    {
+      "id": "blatte-ornamentali",
+      "macroId": "artropodi",
+      "label": "Blatte Ornamentali",
+      "labelEn": "Ornamental Roaches",
+      "subtitle": "Colonie ornamentali e specie selezionate d’allevamento",
+      "image": "/assets/products/gyna.webp"
+    },
+    {
+      "id": "poecilidi",
+      "macroId": "acquatici",
+      "label": "Poecilidi",
+      "labelEn": "Poeciliids",
+      "subtitle": "Guppy, Endler e linee selezionate d’acqua dolce",
+      "image": "/assets/categories/poecilidi.jpg"
+    },
+    {
+      "id": "neocaridine",
+      "macroId": "acquatici",
+      "label": "Neocaridine",
+      "labelEn": "Neocaridina Shrimp",
+      "subtitle": "Caridine nane d’acqua dolce in linee cromatiche pure",
+      "image": "/assets/categories/neocaridine.jpg"
+    },
+    {
+      "id": "kit-migali",
+      "macroId": "starter-kit",
+      "label": "Starter Kit Migali",
+      "labelEn": "Tarantula Starter Kits",
+      "subtitle": "Teca, substrato, arredi e guida pronti all’uso per migali",
+      "image": "/assets/products/kit-tarantola.png"
+    },
+    {
+      "id": "kit-phidippus",
+      "macroId": "starter-kit",
+      "label": "Starter Kit Ragni Saltatori",
+      "labelEn": "Jumping Spider Kits",
+      "subtitle": "Terrario verticale completo per Phidippus regius",
+      "image": "/assets/products/kit-phidippus.png"
+    },
+    {
+      "id": "kit-scorpioni",
+      "macroId": "starter-kit",
+      "label": "Starter Kit Scorpioni",
+      "labelEn": "Scorpion Starter Kits",
+      "subtitle": "Set completo dedicato a scorpioni forestali CB",
+      "image": "/assets/products/kit-scorpione.png"
+    },
+    {
+      "id": "substrati",
+      "macroId": "terraristica",
+      "label": "Substrati & Sfondi",
+      "labelEn": "Substrates & Backgrounds",
+      "subtitle": "Miscele naturali artigianali e sfondi spalmabili bioattivi",
+      "image": "/assets/products/sfondo-bioattivo.png"
+    },
+    {
+      "id": "integratori",
+      "macroId": "terraristica",
+      "label": "Integratori & Bioattivo",
+      "labelEn": "Supplements & Leaf Litter",
+      "subtitle": "Ossa di seppia naturali, foglie di quercia e micro-arredi",
+      "image": "/assets/products/foglie-quercia.avif"
+    },
+    {
+      "id": "piante",
+      "macroId": "terraristica",
+      "label": "Piante",
+      "labelEn": "Plants",
+      "subtitle": "Bromelie, Pothos, Fittonia e botaniche sicure per terrari",
+      "image": "/assets/categories/piante.jpg"
+    }
+  ],
+  "products": [
+    {
+      "id": "auriculatus-red-stripe-2024",
+      "slug": "red-stripe-red-base-maschio-2024",
+      "name": "Red Stripe Red Base — Maschio 2024",
+      "scientificName": "Rhacodactylus auriculatus",
+      "macroCategory": "rettili",
+      "category": "ciliatus",
+      "categoryLabel": "Ciliatus",
+      "price": 1500,
+      "image": "/assets/products/auriculatus-red.jpg",
+      "badges": [
+        "HOLDBACK QUALITY",
+        "SOLO RITIRO / FIERA"
+      ],
+      "isVertebrate": true,
+      "shippable": false,
+      "status": "available",
+      "featured": true,
+      "shortDescription": "Maschio riproduttore 2024 ad altissima saturazione rossa su base red, struttura imponente e genetica selezionata.",
+      "description": "Esemplare maschio CB 2024 di Rhacodactylus auriculatus con pattern Red Stripe continuo su base rossa profonda. Alimentato con pappa completa premium e insetti spolverati. Disponibile pagamento a rate con saldo alla consegna a mano in sede (Rimini) o nelle principali fiere italiane ed europee.",
+      "lineage": "Linea Europea Selezionata — Alta Saturazione Red Base",
+      "pedigree": {
+        "code": "AU-24-M01",
+        "generationNote": "3 Generazioni Tracciate · Alta Saturazione Red Base",
+        "sire": {
+          "name": "Ares (Padre)",
+          "morph": "Super Red Stripe Red Base",
+          "year": "CB 2021",
+          "sex": "M",
+          "image": "",
+          "notes": "Struttura imponente, stripe continuo rosso intenso"
+        },
+        "dame": {
+          "name": "Rubina (Madre)",
+          "morph": "Crimson Red Base Blotch",
+          "year": "CB 2021",
+          "sex": "F",
+          "image": "",
+          "notes": "Base rossa satura · Castro's Red Project"
+        },
+        "paternalGrandsire": {
+          "name": "Nonno Paterno",
+          "morph": "Red Stripe EU Line",
+          "year": "CB 2019",
+          "sex": "M",
+          "image": ""
+        },
+        "paternalGranddame": {
+          "name": "Nonna Paterna",
+          "morph": "Red Base Holdback",
+          "year": "CB 2019",
+          "sex": "F",
+          "image": ""
+        },
+        "maternalGrandsire": {
+          "name": "Nonno Materno",
+          "morph": "High Red Gargoyle",
+          "year": "CB 2018",
+          "sex": "M",
+          "image": ""
+        },
+        "maternalGranddame": {
+          "name": "Nonna Materna",
+          "morph": "Orange-Red Stripe",
+          "year": "CB 2019",
+          "sex": "F",
+          "image": ""
+        }
+      },
+      "care": {
+        "temp": "22°C – 26°C",
+        "humidity": "60% – 75%",
+        "adultSize": "20 – 24 cm",
+        "terrariumSize": "45×45×60 cm",
+        "difficulty": "Principiante",
+        "habitat": "Arboreo / Terrario Verticale"
+      }
+    },
+    {
+      "id": "black-night-mack-snow-2025",
+      "slug": "black-night-mack-snow-maschio-2025",
+      "name": "Black Night Mack Snow — Maschio 2025",
+      "scientificName": "Eublepharis macularius",
+      "macroCategory": "rettili",
+      "category": "leopardini",
+      "categoryLabel": "Leopardini",
+      "price": 950,
+      "image": "/assets/products/black-night-male.jpg",
+      "badges": [
+        "LINEA ZUURMOND",
+        "CONSEGNA IN FIERA"
+      ],
+      "isVertebrate": true,
+      "shippable": false,
+      "status": "available",
+      "featured": true,
+      "shortDescription": "Geco leopardino maschio 2025 Black Night Mack Snow da linea certificata Ferdinand Zuurmond. Pigmentazione scurissima.",
+      "description": "Esemplare CB 2025 proveniente dal nostro programma di selezione Black Night (sangue Ferdinand Zuurmond). Contrasto eccezionale tra melanismo profondo e influenza Mack Snow. Prenotabile con caparra o piano rateale e ritiro a mano a Verona Reptiles, Squamata o in sede.",
+      "lineage": "Ferdinand Zuurmond Bloodline — Pure Black Night Project",
+      "pedigree": {
+        "code": "BN-25-M07",
+        "generationNote": "3 Generazioni Tracciate · Linea Ferdinand Zuurmond",
+        "sire": {
+          "name": "Zuurmond BN-M01",
+          "morph": "Pure Black Night",
+          "year": "CB 2022",
+          "sex": "M",
+          "image": "",
+          "notes": "Sangue diretto Ferdinand Zuurmond"
+        },
+        "dame": {
+          "name": "Nyx BN-F02",
+          "morph": "Black Night Mack Snow",
+          "year": "CB 2023",
+          "sex": "F",
+          "image": "",
+          "notes": "Castro's Exotics Holdback · Melanismo profondo"
+        },
+        "paternalGrandsire": {
+          "name": "FZ Original Male",
+          "morph": "Pure Black Night",
+          "year": "CB 2019",
+          "sex": "M",
+          "image": ""
+        },
+        "paternalGranddame": {
+          "name": "FZ Original Female",
+          "morph": "Pure Black Night",
+          "year": "CB 2020",
+          "sex": "F",
+          "image": ""
+        },
+        "maternalGrandsire": {
+          "name": "Shadow MS-01",
+          "morph": "BN Mack Snow",
+          "year": "CB 2020",
+          "sex": "M",
+          "image": ""
+        },
+        "maternalGranddame": {
+          "name": "Onyx BN-03",
+          "morph": "Pure Black Night",
+          "year": "CB 2021",
+          "sex": "F",
+          "image": ""
+        }
+      },
+      "care": {
+        "temp": "28°C – 32°C (spot)",
+        "humidity": "35% – 45%",
+        "adultSize": "20 – 25 cm",
+        "terrariumSize": "60×40×30 cm",
+        "difficulty": "Principiante",
+        "habitat": "Terricolo Arido"
+      }
+    },
+    {
+      "id": "chahoua-gt-high-red-2025",
+      "slug": "baby-chahoua-gt-high-red",
+      "name": "Baby Chahoua GT High Red (BxC04-25)",
+      "scientificName": "Mniarogekko chahoua",
+      "macroCategory": "rettili",
+      "category": "chahoua",
+      "categoryLabel": "Chahoua",
+      "price": 300,
+      "compareAtPrice": 400,
+      "image": "/assets/products/chahoua-red.jpg",
+      "badges": [
+        "OFFERTA -25%",
+        "HOLDBACK QUALITY"
+      ],
+      "isVertebrate": true,
+      "shippable": false,
+      "status": "available",
+      "featured": true,
+      "shortDescription": "Grande Terre High Red codice BxC04-25, potenziale cromatico eccezionale da riproduttori top europei.",
+      "description": "Baby CB 2025 di Mniarogekko chahoua Grande Terre linea High Red. Già avviato su dieta mista CGD e piccoli insetti. Genetica proveniente da linee selezionate Rose Pink / Mooncake / Egzo City. Consegna a mano in sede o prenotazione per le prossime fiere.",
+      "lineage": "Grande Terre High Red — Linee Rose Pink / Egzo City",
+      "pedigree": {
+        "code": "BxC04-25",
+        "generationNote": "3 Generazioni Tracciate · Rose Pink × Egzo City / Mooncake",
+        "sire": {
+          "name": "Maschio \"B\"",
+          "morph": "GT High Red · White Collar",
+          "year": "CB 2021",
+          "sex": "M",
+          "image": "",
+          "notes": "Linea Rose Pink · Forte saturazione rossa"
+        },
+        "dame": {
+          "name": "Femmina \"C04\"",
+          "morph": "GT High Red Scarlet",
+          "year": "CB 2022",
+          "sex": "F",
+          "image": "",
+          "notes": "Linea Egzo City / Mooncake"
+        },
+        "paternalGrandsire": {
+          "name": "Rose Pink Sire",
+          "morph": "GT Rose Pink",
+          "year": "CB 2018",
+          "sex": "M",
+          "image": ""
+        },
+        "paternalGranddame": {
+          "name": "Rose Pink Dame",
+          "morph": "GT High Red",
+          "year": "CB 2019",
+          "sex": "F",
+          "image": ""
+        },
+        "maternalGrandsire": {
+          "name": "Mooncake Male",
+          "morph": "GT Red Base",
+          "year": "CB 2019",
+          "sex": "M",
+          "image": ""
+        },
+        "maternalGranddame": {
+          "name": "Egzo City Female",
+          "morph": "GT High Red",
+          "year": "CB 2020",
+          "sex": "F",
+          "image": ""
+        }
+      },
+      "care": {
+        "temp": "22°C – 25°C",
+        "humidity": "65% – 80%",
+        "adultSize": "25 – 30 cm",
+        "terrariumSize": "45×45×60 cm",
+        "difficulty": "Intermedio",
+        "habitat": "Arboreo Foresta Pluviale"
+      }
+    },
+    {
+      "id": "black-night-femmina-2025",
+      "slug": "black-night-femmina-2025",
+      "name": "Black Night — Femmina 2025",
+      "scientificName": "Eublepharis macularius",
+      "macroCategory": "rettili",
+      "category": "leopardini",
+      "categoryLabel": "Leopardini",
+      "price": 300,
+      "image": "/assets/products/black-night-female.jpg",
+      "badges": [
+        "CONSEGNA IN FIERA",
+        "CB 2025"
+      ],
+      "isVertebrate": true,
+      "shippable": false,
+      "status": "available",
+      "featured": false,
+      "shortDescription": "Femmina CB 2025 Black Night sana, vorace e già perfettamente avviata. Ideale per progetti riproduttivi dark.",
+      "description": "Femmina di geco leopardino Black Night nata nel nostro allevamento nel 2025. Ottima struttura, coda piena e pigmentazione scura omogenea in ulteriore intensificazione con la crescita. Consegna a mano o prenotazione in fiera.",
+      "lineage": "Castro’s Exotics Black Night Selection",
+      "pedigree": {
+        "code": "BN-25-F11",
+        "generationNote": "3 Generazioni Tracciate · Castro's Black Night Selection",
+        "sire": {
+          "name": "Obsidian BN-M04",
+          "morph": "Pure Black Night",
+          "year": "CB 2022",
+          "sex": "M",
+          "image": "",
+          "notes": "Linea Zuurmond × Castro's"
+        },
+        "dame": {
+          "name": "Eclipse BN-F05",
+          "morph": "Black Night Solid Dark",
+          "year": "CB 2022",
+          "sex": "F",
+          "image": "",
+          "notes": "Pigmentazione scura uniforme"
+        },
+        "paternalGrandsire": {
+          "name": "Zuurmond Grand-M",
+          "morph": "Pure Black Night",
+          "year": "CB 2019",
+          "sex": "M",
+          "image": ""
+        },
+        "paternalGranddame": {
+          "name": "Dark Velvet F",
+          "morph": "Black Night",
+          "year": "CB 2020",
+          "sex": "F",
+          "image": ""
+        },
+        "maternalGrandsire": {
+          "name": "Noir BN-M",
+          "morph": "Pure Black Night",
+          "year": "CB 2020",
+          "sex": "M",
+          "image": ""
+        },
+        "maternalGranddame": {
+          "name": "Sable BN-F",
+          "morph": "Black Night",
+          "year": "CB 2020",
+          "sex": "F",
+          "image": ""
+        }
+      },
+      "care": {
+        "temp": "28°C – 32°C (spot)",
+        "humidity": "35% – 45%",
+        "adultSize": "18 – 22 cm",
+        "terrariumSize": "60×40×30 cm",
+        "difficulty": "Principiante",
+        "habitat": "Terricolo Arido"
+      }
+    },
+    {
+      "id": "lepidodactylus-lugubris-2025",
+      "slug": "lepidodactylus-lugubris-baby-2025",
+      "name": "Lepidodactylus lugubris Baby 2025",
+      "scientificName": "Lepidodactylus lugubris",
+      "macroCategory": "rettili",
+      "category": "lugubris",
+      "categoryLabel": "Lugubris",
+      "price": 20,
+      "image": "/assets/products/lugubris.jpg",
+      "badges": [
+        "PARTENOGENETICO",
+        "BIOATTIVO"
+      ],
+      "isVertebrate": true,
+      "shippable": false,
+      "status": "available",
+      "shortDescription": "Geco lutto CB 2025, specie sociale e partenogenetica perfetta per terrari tropicali piantumati.",
+      "description": "Piccoli gechi arboricoli notturni e vocali, facili da gestire in piccoli gruppi all’interno di terrari bioattivi ben piantumati. Si nutrono di pappa per gechi e drosofile. Solo ritiro a mano in sede o in fiera.",
+      "lineage": "Colonia CB Partenogenetica · Linea Materna Selezionata",
+      "pedigree": {
+        "code": "LL-25-CL",
+        "generationNote": "Specie Partenogenetica · Linea Materna Clonale CB",
+        "isParthenogenetic": true,
+        "dame": {
+          "name": "Colonia Madre CB",
+          "morph": "Lepidodactylus lugubris (Tipo A)",
+          "year": "CB 2023",
+          "sex": "F",
+          "image": "",
+          "notes": "Gruppo riproduttivo nato nel nostro allevamento"
+        },
+        "maternalGranddame": {
+          "name": "Linea Fondatrice",
+          "morph": "Lepidodactylus lugubris CB",
+          "year": "CB 2021",
+          "sex": "F",
+          "image": "",
+          "notes": "Generazione fondatrice allevata in terrario bioattivo"
+        }
+      },
+      "care": {
+        "temp": "22°C – 26°C",
+        "humidity": "70% – 85%",
+        "adultSize": "8 – 10 cm",
+        "terrariumSize": "30×30×45 cm",
+        "difficulty": "Principiante",
+        "habitat": "Arboreo Tropicale"
+      },
+      "variants": [
+        {
+          "id": "1x",
+          "label": "1 Esemplare",
+          "price": 20
+        },
+        {
+          "id": "2x",
+          "label": "2 Esemplari",
+          "price": 35
+        }
+      ]
+    },
+    {
+      "id": "grammostola-pulchripes-3fh",
+      "slug": "grammostola-pulchripes-3fh",
+      "name": "Grammostola pulchripes 3fh",
+      "scientificName": "Grammostola pulchripes",
+      "macroCategory": "aracnidi",
+      "category": "migali",
+      "categoryLabel": "Migali / Tarantole",
+      "price": 20,
+      "image": "/assets/products/grammostola.jpg",
+      "badges": [
+        "SPEDIZIONE 24/48H",
+        "TOP NEOFITI"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "featured": true,
+      "shortDescription": "Chaco Golden Knee 3ª muta CB. Una delle migali più docili, longeve e scenografiche per iniziare.",
+      "description": "Spiderling 3fh nato in cattività di Grammostola pulchripes, celebre per le striature dorate sulle zampe e il temperamento calmo. Perfetta sia per neofiti sia per collezionisti. Spedizione tracciata 24/48h in box termico.",
+      "care": {
+        "temp": "22°C – 26°C",
+        "humidity": "55% – 65%",
+        "adultSize": "18 – 20 cm",
+        "terrariumSize": "30×30×30 cm",
+        "difficulty": "Principiante",
+        "habitat": "Terricolo Semi-Arido"
+      }
+    },
+    {
+      "id": "lasiodora-parahybana-3-4fh",
+      "slug": "lasiodora-parahybana-3-4fh",
+      "name": "Lasiodora parahybana 3/4fh",
+      "scientificName": "Lasiodora parahybana",
+      "macroCategory": "aracnidi",
+      "category": "migali",
+      "categoryLabel": "Migali / Tarantole",
+      "price": 10,
+      "image": "/assets/products/lasiodora.jpg",
+      "badges": [
+        "SPEDIZIONE 24/48H",
+        "CRESCITA RAPIDA"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "featured": true,
+      "shortDescription": "Salmon Pink Birdeater 3/4fh. Tra le migali più grandi al mondo, voracissima e dalla crescita impressionante.",
+      "description": "Giovane esemplare 3/4fh di Lasiodora parahybana. Da adulta raggiunge dimensioni monumentali (oltre 20 cm di legspan) con eleganti setole rosate. Specie robusta e gratificante da osservare.",
+      "care": {
+        "temp": "23°C – 27°C",
+        "humidity": "65% – 75%",
+        "adultSize": "20 – 25 cm",
+        "terrariumSize": "40×30×30 cm",
+        "difficulty": "Principiante",
+        "habitat": "Terricolo Foresta"
+      }
+    },
+    {
+      "id": "heterometrus-silenus-cb2025",
+      "slug": "heterometrus-silenus-2-3fh-cb2025",
+      "name": "Heterometrus silenus 2/3fh CB2025",
+      "scientificName": "Heterometrus silenus",
+      "macroCategory": "aracnidi",
+      "category": "scorpioni",
+      "categoryLabel": "Scorpioni",
+      "price": 15,
+      "image": "/assets/products/heterometrus.jpg",
+      "badges": [
+        "SPEDIZIONE 24/48H",
+        "CB 2025"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "featured": true,
+      "shortDescription": "Scorpione gigante delle foreste asiatiche nato in cattività nel 2025. Livrea nero lucido bluastro.",
+      "description": "Esemplare CB 2025 (2ª/3ª muta) di Heterometrus silenus. Scorpione imponente dalle chele possenti e dal veleno blando, ideale per terrari forestali umidi con substrato profondo per scavare.",
+      "care": {
+        "temp": "24°C – 28°C",
+        "humidity": "75% – 85%",
+        "adultSize": "10 – 13 cm",
+        "terrariumSize": "30×20×20 cm",
+        "difficulty": "Principiante",
+        "habitat": "Fossorio Foresta Pluviale"
+      }
+    },
+    {
+      "id": "charinus-acosta-1-2fh",
+      "slug": "charinus-acosta-1-2fh",
+      "name": "Charinus acosta 1/2fh",
+      "scientificName": "Charinus acosta",
+      "macroCategory": "aracnidi",
+      "category": "amblypygi",
+      "categoryLabel": "Amblypygi",
+      "price": 15,
+      "image": "/assets/products/charinus.jpg",
+      "badges": [
+        "SPEDIZIONE 24/48H",
+        "AMBLYPYGI RARO"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "shortDescription": "Piccolo amblipigio partenogenetico cubano: completamente innocuo, privo di veleno, affascinante da allevare.",
+      "description": "Charinus acosta è una specie di amblipigio di piccole dimensioni, riprodotta in cattività, che si riproduce per partenogenesi. Richiede spazi compatti con cortecce verticali e buona umidità costante.",
+      "care": {
+        "temp": "22°C – 26°C",
+        "humidity": "75% – 85%",
+        "adultSize": "3 – 4 cm",
+        "terrariumSize": "15×15×20 cm",
+        "difficulty": "Intermedio",
+        "habitat": "Corticale / Umido"
+      },
+      "variants": [
+        {
+          "id": "1x",
+          "label": "1 Esemplare",
+          "price": 15
+        },
+        {
+          "id": "3x",
+          "label": "3 Esemplari",
+          "price": 35
+        },
+        {
+          "id": "5x",
+          "label": "5 Esemplari",
+          "price": 50
+        }
+      ]
+    },
+    {
+      "id": "cubaris-murina-papaya",
+      "slug": "cubaris-murina-papaya",
+      "name": "Cubaris murina \"Papaya\" (10 Esemplari)",
+      "scientificName": "Cubaris murina",
+      "macroCategory": "artropodi",
+      "category": "isopodi",
+      "categoryLabel": "Isopodi",
+      "price": 20,
+      "image": "/assets/products/cubaris-papaya.webp",
+      "badges": [
+        "SPEDIZIONE 24/48H",
+        "BEST SELLER"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "featured": true,
+      "shortDescription": "Colonia da 10 esemplari del ricercato morph rosa-pesca \"Papaya\". Prolifici e perfetti per display o bioattivi.",
+      "description": "Uno dei Cubaris più apprezzati e facili da riprodurre: la varietà \"Papaya\" sfoggia una tonalità rosata-albicocca delicatissima. Ottima come specie da collezione e come spazzino in terrari tropicali umidi.",
+      "care": {
+        "temp": "21°C – 26°C",
+        "humidity": "70% – 85%",
+        "adultSize": "1,0 – 1,2 cm",
+        "terrariumSize": "Box 3–5 L",
+        "difficulty": "Principiante",
+        "habitat": "Bioattivo Tropicale"
+      }
+    },
+    {
+      "id": "armadillidium-maculatum",
+      "slug": "armadillidium-maculatum",
+      "name": "Armadillidium maculatum \"Zebra\" (12 Esemplari)",
+      "scientificName": "Armadillidium maculatum",
+      "macroCategory": "artropodi",
+      "category": "isopodi",
+      "categoryLabel": "Isopodi",
+      "price": 15,
+      "image": "/assets/products/maculatum.jpg",
+      "badges": [
+        "SPEDIZIONE 24/48H",
+        "ICONICO"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "shortDescription": "Il classico isopod \"Zebra\" a bande bianche e nere ad alto contrasto. Diurno, attivo e resistente.",
+      "description": "Colonia starter da 12 esemplari di Armadillidium maculatum. Estremamente visibili anche durante il giorno, apprezzano un gradiente di umidità, foglie secche di quercia e osso di seppia sempre disponibile.",
+      "care": {
+        "temp": "18°C – 24°C",
+        "humidity": "55% – 70%",
+        "adultSize": "1,4 – 1,8 cm",
+        "terrariumSize": "Box 5 L",
+        "difficulty": "Principiante",
+        "habitat": "Mediterraneo / Bioattivo"
+      }
+    },
+    {
+      "id": "armadillidium-gestroi",
+      "slug": "armadillidium-gestroi",
+      "name": "Armadillidium gestroi (12 Esemplari)",
+      "scientificName": "Armadillidium gestroi",
+      "macroCategory": "artropodi",
+      "category": "isopodi",
+      "categoryLabel": "Isopodi",
+      "price": 15,
+      "image": "/assets/products/gestroi.jpg",
+      "badges": [
+        "SPEDIZIONE 24/48H",
+        "TAGLIA LARGE"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "shortDescription": "Isopode gigante nero con macchie giallo vivo, robusto e molto appariscente nei terrari naturalistici.",
+      "description": "Specie di grandi dimensioni dall’inconfondibile livrea nera e gialla. Molto resistente e facile da allevare su substrato bioattivo ricco di legno bianco marcio e lettiera di quercia.",
+      "care": {
+        "temp": "18°C – 25°C",
+        "humidity": "60% – 75%",
+        "adultSize": "1,8 – 2,2 cm",
+        "terrariumSize": "Box 5–10 L",
+        "difficulty": "Principiante",
+        "habitat": "Bosco Temperato / Bioattivo"
+      }
+    },
+    {
+      "id": "porcellionides-pruinosus-orange",
+      "slug": "porcellionides-pruinosus-orange",
+      "name": "Porcellionides pruinosus \"Orange\" (15 Esemplari)",
+      "scientificName": "Porcellionides pruinosus",
+      "macroCategory": "artropodi",
+      "category": "isopodi",
+      "categoryLabel": "Isopodi",
+      "price": 10,
+      "image": "/assets/products/pruinosus-orange.jpg",
+      "badges": [
+        "SPEDIZIONE 24/48H",
+        "CLEAN-UP CREW"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "shortDescription": "La clean-up crew definitiva: veloci, instancabili spazzini e dal vibrante colore arancio polvere.",
+      "description": "Colonia da 15 individui di Porcellionides pruinosus \"Powder Orange\". Si adattano a un’ampia gamma di terrari bioattivi (da gechi crestati a rettili semi-aridi) mantenendo il substrato pulito da residui organici.",
+      "care": {
+        "temp": "20°C – 28°C",
+        "humidity": "50% – 80%",
+        "adultSize": "1,0 – 1,2 cm",
+        "terrariumSize": "Box 3–5 L",
+        "difficulty": "Principiante",
+        "habitat": "Universale Bioattivo"
+      }
+    },
+    {
+      "id": "spirostreptus-sp1-cb",
+      "slug": "spirostreptus-sp-1-cb",
+      "name": "Spirostreptus sp. 1 (CB) x5 Mix",
+      "scientificName": "Spirostreptus sp. 1",
+      "macroCategory": "artropodi",
+      "category": "millepiedi",
+      "categoryLabel": "Millepiedi",
+      "price": 25,
+      "image": "/assets/products/spirostreptus.webp",
+      "badges": [
+        "SPEDIZIONE 24/48H",
+        "MILLEPIEDI CB"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "shortDescription": "Gruppo di 5 millepiedi CB di taglia mista, pacifici detritivori ideali per terrari forestali.",
+      "description": "Millepiedi africani nati in cattività, caratterizzati da corpo elegante e comportamento docile. Fondamentale fornire almeno 10 cm del nostro Substrato Bioattivo ricco di foglie di quercia e legno decomposto.",
+      "care": {
+        "temp": "21°C – 26°C",
+        "humidity": "70% – 80%",
+        "adultSize": "12 – 15 cm",
+        "terrariumSize": "40×25×25 cm",
+        "difficulty": "Principiante",
+        "habitat": "Terricolo Forestale Profondo"
+      }
+    },
+    {
+      "id": "phoetalia-pallida",
+      "slug": "phoetalia-pallida",
+      "name": "Phoetalia pallida (15 Esemplari Mix)",
+      "scientificName": "Phoetalia pallida",
+      "macroCategory": "artropodi",
+      "category": "blatte-ornamentali",
+      "categoryLabel": "Blatte Ornamentali",
+      "price": 5,
+      "image": "/assets/products/phoetalia.jpg",
+      "badges": [
+        "SPEDIZIONE 24/48H",
+        "CIBO VIVO"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "shortDescription": "Blatta morbida e velocissima a riprodursi, eccellente preda nutriente per migali, mantidi e piccoli gechi.",
+      "description": "Colonia starter da 15 esemplari taglia mix di Phoetalia pallida. Esoscheletro sottile e altissima appetibilità per anfibi, piccoli rettili e spiderling.",
+      "care": {
+        "temp": "24°C – 28°C",
+        "humidity": "55% – 70%",
+        "adultSize": "1,8 – 2,2 cm",
+        "terrariumSize": "Box 5–10 L",
+        "difficulty": "Principiante",
+        "habitat": "Box Allevamento Cibo Vivo"
+      }
+    },
+    {
+      "id": "gyna-caffrorum",
+      "slug": "gyna-caffrorum",
+      "name": "Gyna caffrorum (10 Esemplari Mix)",
+      "scientificName": "Gyna caffrorum",
+      "macroCategory": "artropodi",
+      "category": "blatte-ornamentali",
+      "categoryLabel": "Blatte Ornamentali",
+      "price": 10,
+      "image": "/assets/products/gyna.webp",
+      "badges": [
+        "SPEDIZIONE 24/48H",
+        "BLATTA ORNAMENTALE"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "shortDescription": "Chrome Roach: splendida blatta ornamentale dai riflessi metallici e pattern bianco-nero, perfetta anche come feeder.",
+      "description": "Gruppo da 10 esemplari taglia mix di Gyna caffrorum. Le ninfe vivono scavando nel substrato, mentre gli adulti mostrano una colorazione brillante e ricercata dagli appassionati di blattoidei.",
+      "care": {
+        "temp": "24°C – 28°C",
+        "humidity": "65% – 75%",
+        "adultSize": "2,5 – 3,5 cm",
+        "terrariumSize": "Box 10 L",
+        "difficulty": "Principiante",
+        "habitat": "Substrato Torboso Umido"
+      }
+    },
+    {
+      "id": "substrato-aracnidi-1kg",
+      "slug": "substrato-per-aracnidi-1kg",
+      "name": "Substrato Professionale per Aracnidi (1 kg)",
+      "scientificName": "Castro's Professional Blend",
+      "macroCategory": "terraristica",
+      "category": "substrati",
+      "categoryLabel": "Substrati & Sfondi",
+      "price": 8,
+      "image": "/assets/products/sub-aracnidi.png",
+      "badges": [
+        "FORMULA CASTRO’S",
+        "SPEDIZIONE 24/48H"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "featured": true,
+      "shortDescription": "Miscela bilanciata anti-muffa ad alta tenuta di scavo per migali fossorie, terricole e scorpioni.",
+      "description": "Formulato e testato direttamente nei nostri terrari di allevamento. Garantisce ritenzione idrica modulabile, stabilità strutturale per gallerie stabili e totale assenza di pesticidi o concimi chimici."
+    },
+    {
+      "id": "sfondo-spalmabile-bioattivo-1kg",
+      "slug": "sfondo-spalmabile-bioattivo-1kg",
+      "name": "Sfondo Spalmabile per Terrari Bioattivi (1 kg)",
+      "scientificName": "Natural Clay & Fiber Wall",
+      "macroCategory": "terraristica",
+      "category": "substrati",
+      "categoryLabel": "Substrati & Sfondi",
+      "price": 10,
+      "image": "/assets/products/sfondo-bioattivo.png",
+      "badges": [
+        "FORMULA CASTRO’S",
+        "BIOATTIVO"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "featured": true,
+      "shortDescription": "Composto naturale modellabile per creare pareti rocciose e forestali traspiranti dove attecchiscono muschi e piante epifite.",
+      "description": "Basta reidratare con acqua fino a consistenza cremosa e applicare sulle pareti del terrario. Perfetto per terrari tropicali di gechi crestati, rane, mantidi e aracnidi arboricoli."
+    },
+    {
+      "id": "substrato-incubazione-rettili",
+      "slug": "substrato-incubazione-rettili-professionale",
+      "name": "Substrato di Incubazione Rettili Professionale",
+      "scientificName": "High-Yield Incubation Medium",
+      "macroCategory": "terraristica",
+      "category": "substrati",
+      "categoryLabel": "Substrati & Sfondi",
+      "price": 10,
+      "image": "/assets/products/sub-incubazione.png",
+      "badges": [
+        "LINEA BREEDER",
+        "SPEDIZIONE 24/48H"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "featured": true,
+      "shortDescription": "Il medium che usiamo ogni stagione per schiudere le nostre uova di Rhacodactylus, Mniarogekko ed Eublepharis.",
+      "description": "Mantiene umidità costante senza ristagni a diretto contatto con il guscio, riducendo drasticamente il rischio di muffe durante i mesi di incubazione."
+    },
+    {
+      "id": "substrato-bioattivo-isopodi-1kg",
+      "slug": "substrato-bioattivo-isopodi-millepiedi-1kg",
+      "name": "Substrato Bioattivo Isopodi, Coleotteri & Millepiedi (1 kg)",
+      "scientificName": "Nutrient-Rich Forest Floor",
+      "macroCategory": "terraristica",
+      "category": "substrati",
+      "categoryLabel": "Substrati & Sfondi",
+      "price": 8,
+      "image": "/assets/products/sub-bioattivo.png",
+      "badges": [
+        "FORMULA CASTRO’S",
+        "RICCO DI CALCIO"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "shortDescription": "Miscela nutritiva completa con fibra vegetale, humus forestale, legno degradato e minerali essenziali.",
+      "description": "Ideale per far esplodere le colonie di Cubaris, Armadillidium, Porcellio e per il corretto sviluppo di larve di coleotteri e millepiedi."
+    },
+    {
+      "id": "starter-kit-tarantola",
+      "slug": "starter-kit-tarantola",
+      "name": "Starter Kit Tarantola Completo",
+      "scientificName": "All-in-One Arachnid Setup",
+      "macroCategory": "starter-kit",
+      "category": "kit-migali",
+      "categoryLabel": "Starter Kit Migali",
+      "price": 25,
+      "image": "/assets/products/kit-tarantola.png",
+      "badges": [
+        "IN ARRIVO",
+        "KIT COMPLETO"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "incoming",
+      "shortDescription": "Tutto l’occorrente per avviare la tua prima migale: teca aerata, substrato Castro’s, rifugio in sughero e specie opzionale.",
+      "description": "Kit studiato da Alessandro Castro per accompagnare i neofiti con la massima sicurezza e il nostro supporto post-vendita a vita. Scegli solo il kit oppure abbinalo a una delle specie selezionate.",
+      "variants": [
+        {
+          "id": "only-kit",
+          "label": "Solo Starter Kit",
+          "price": 25
+        },
+        {
+          "id": "geniculata",
+          "label": "Kit + A. geniculata",
+          "price": 55
+        },
+        {
+          "id": "gbb",
+          "label": "Kit + C. cyaneopubescens",
+          "price": 75
+        },
+        {
+          "id": "immanis",
+          "label": "Kit + X. immanis",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "id": "starter-kit-phidippus",
+      "slug": "starter-kit-phidippus",
+      "name": "Starter Kit Phidippus (Ragno Saltatore)",
+      "scientificName": "Phidippus regius \"Bahamas\"",
+      "macroCategory": "starter-kit",
+      "category": "kit-phidippus",
+      "categoryLabel": "Starter Kit Ragni Saltatori",
+      "price": 50,
+      "image": "/assets/products/kit-phidippus.png",
+      "badges": [
+        "IN ARRIVO",
+        "ARBORICOLO"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "incoming",
+      "shortDescription": "Terrario verticale dedicato ai ragni saltatori con arredi magnetici, substrato e opzione Phidippus regius \"Bahamas\".",
+      "description": "Un micro-habitat verticale studiato per il comportamento arboricolo e diurno dei Phidippus, con ventilazione incrociata anti-condensa e apertura sicura che non distrugge la tana superiore.",
+      "variants": [
+        {
+          "id": "kit",
+          "label": "Solo Starter Kit Verticale",
+          "price": 50
+        },
+        {
+          "id": "with-spider",
+          "label": "Kit + Phidippus regius \"Bahamas\"",
+          "price": 75
+        }
+      ]
+    },
+    {
+      "id": "ossa-di-seppia",
+      "slug": "ossa-di-seppia",
+      "name": "Ossa di Seppia Naturali (Integratore Calcio)",
+      "scientificName": "Natural Calcium Source",
+      "macroCategory": "terraristica",
+      "category": "integratori",
+      "categoryLabel": "Integratori & Bioattivo",
+      "price": 5,
+      "image": "/assets/products/ossa-seppia.jpg",
+      "badges": [
+        "SPEDIZIONE 24/48H",
+        "ESSENZIALE"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "shortDescription": "Fonte di calcio puro al 100% indispensabile per la muta di isopodi, millepiedi e chiocciole giganti.",
+      "description": "Ossa di seppia selezionate e lavate, pronte da posizionare intere o sbriciolate nei box bioattivi per garantire un apporto costante di carbonato di calcio.",
+      "variants": [
+        {
+          "id": "bag",
+          "label": "Sacchetto Medio",
+          "price": 5
+        },
+        {
+          "id": "1kg",
+          "label": "Formato Allevatore (1 kg)",
+          "price": 30
+        }
+      ]
+    },
+    {
+      "id": "foglie-quercia-4l",
+      "slug": "foglie-secche-di-quercia-4l",
+      "name": "Foglie Secche di Quercia 4L",
+      "scientificName": "Quercus sp. — Leaf Litter",
+      "macroCategory": "terraristica",
+      "category": "integratori",
+      "categoryLabel": "Integratori & Bioattivo",
+      "price": 4,
+      "image": "/assets/products/foglie-quercia.avif",
+      "badges": [
+        "SPEDIZIONE 24/48H",
+        "BIOATTIVO"
+      ],
+      "isVertebrate": false,
+      "shippable": true,
+      "status": "available",
+      "shortDescription": "Lettiera naturale da 4 litri priva di pesticidi: nutrimento primario e rifugio microclimatico per isopodi e millepiedi.",
+      "description": "Raccolte in aree incontaminate ed essiccate con cura. Indispensabili in ogni terrario bioattivo per stimolare la microfauna e replicare il sottobosco naturale."
+    }
+  ],
+  "fairs": [
+    {
+      "id": "verona-reptiles",
+      "name": "Verona Reptiles",
+      "date": "04 Ottobre 2026",
+      "location": "AreaExp — Cerea (VR)",
+      "status": "open",
+      "highlight": true,
+      "description": "Prenotazioni ufficialmente aperte! Blocca i tuoi gechi, migali, isopodi e substrati con consegna diretta al nostro tavolo espositivo."
+    },
+    {
+      "id": "brixia-reptiles",
+      "name": "Brixia Reptiles",
+      "date": "Stagione 2026",
+      "location": "Brixia Forum — Brescia",
+      "status": "soon",
+      "description": "Presenti con selezione completa di artropodi, gechi CB 2025/2026 e linea substrati professionali."
+    },
+    {
+      "id": "squamata",
+      "name": "Squamata",
+      "date": "Stagione 2026",
+      "location": "Ozzano dell’Emilia (BO)",
+      "status": "soon",
+      "description": "Appuntamento di riferimento in Emilia-Romagna per la consegna a mano di vertebrati e prenotazioni."
+    },
+    {
+      "id": "hamm",
+      "name": "Terraristika Hamm",
+      "date": "Edizioni 2026",
+      "location": "Zentralhallen — Hamm (DE)",
+      "status": "international",
+      "description": "Ritiro su accordo privato e scambio linee genetiche europee per allevatori internazionali."
+    }
+  ],
+  "reviews": [
+    {
+      "id": "g-rev-1",
+      "author": "Michael Gazzola",
+      "rating": 5,
+      "date": "un anno fa",
+      "text": "Preso un ciliatus red base, allevatore espertissimo e che segue molto anche dopo l'acquisto, consigliatissimo.",
+      "verifiedItem": "Recensione Google • 3 recensioni"
+    },
+    {
+      "id": "g-rev-2",
+      "author": "Giacomo Panzieri",
+      "rating": 5,
+      "date": "un anno fa",
+      "text": "Bellissimo sito. Aggiungerei dettagli più specifici per la gestione degli animali ad esempio misure minime terrario sopratutto per animali allevati direttamente da te",
+      "verifiedItem": "Local Guide • 11 recensioni su Google"
+    },
+    {
+      "id": "g-rev-3",
+      "author": "Leon Pynk",
+      "rating": 5,
+      "date": "un anno fa",
+      "text": "Lo shop é bellissimo, e vendono migali bellissime!!!",
+      "verifiedItem": "Recensione Google • 2 recensioni"
+    },
+    {
+      "id": "g-rev-4",
+      "author": "Luca Furegato",
+      "rating": 5,
+      "date": "un anno fa",
+      "text": "Grande,ci mette la passione.",
+      "verifiedItem": "Recensione Google • 4 recensioni"
+    },
+    {
+      "id": "g-rev-5",
+      "author": "momo giocatore",
+      "rating": 4,
+      "date": "un anno fa",
+      "text": "non ho mai comprato ma appena ho l’opportunità lo farò,molto dettagliato semplice schematizzato molto bello",
+      "verifiedItem": "Recensione Google"
+    }
+  ],
+  "macroCategories": [
+    {
+      "id": "rettili",
+      "label": "Rettili",
+      "labelEn": "Reptiles",
+      "tag": "HOLDBACK & BREEDERS",
+      "subtitle": "Ciliatus, Chahoua, Leopardini e Lugubris da linee europee certificate",
+      "subtitleEn": "Selected Ciliatus, Chahoua, Leopard and Mourning geckos from top European bloodlines",
+      "image": "/assets/hero-gecko-red-bicolor-natural.jpg"
+    },
+    {
+      "id": "aracnidi",
+      "label": "Aracnidi",
+      "labelEn": "Arachnids",
+      "tag": "MIGALI, SCORPIONI & RAGNI",
+      "subtitle": "Migali CB, ragni saltatori, scorpioni e amblipigi",
+      "subtitleEn": "Captive-bred tarantulas, true spiders, forest scorpions and whip spiders",
+      "image": "/assets/banner-arthropods.jpg"
+    },
+    {
+      "id": "artropodi",
+      "label": "Artropodi",
+      "labelEn": "Arthropods",
+      "tag": "BIOATTIVO & COLLEZIONE",
+      "subtitle": "Isopodi da collezione, millepiedi e blatte ornamentali",
+      "subtitleEn": "Collector isopods, giant millipedes and ornamental captive-bred roaches",
+      "image": "/assets/products/cubaris-papaya.webp"
+    },
+    {
+      "id": "acquatici",
+      "label": "Animali Acquatici",
+      "labelEn": "Aquatic Animals",
+      "tag": "LINEE D’ACQUA DOLCE",
+      "subtitle": "Poecilidi selezionati e Neocaridine per acquari vivi",
+      "subtitleEn": "Selected freshwater Poeciliids and Neocaridina shrimp for planted tanks",
+      "image": "/assets/categories/poecilidi.jpg"
+    },
+    {
+      "id": "starter-kit",
+      "label": "Starter Kit",
+      "labelEn": "Starter Kits",
+      "tag": "PRONTI PER INIZIARE",
+      "subtitle": "Terrari completi chiavi in mano per iniziare al meglio",
+      "subtitleEn": "Turnkey beginner setups for tarantulas, jumping spiders and scorpions",
+      "image": "/assets/categories/starter-kit.jpg"
+    },
+    {
+      "id": "terraristica",
+      "label": "Terraristica, Piante & Accessori",
+      "labelEn": "Terrariums, Plants & Care",
+      "tag": "FORMULA CASTRO’S",
+      "subtitle": "Substrati naturali, sfondi bioattivi, calcio e piante vive",
+      "subtitleEn": "Artisan substrates, clay walls, bioactive leaf litter, calcium and terrarium plants",
+      "image": "/assets/categories/piante.jpg"
+    }
+  ],
+  "maintenanceMode": {
+    "enabled": false,
+    "badge": "MANUTENZIONE IN CORSO",
+    "title": "Stiamo preparando qualcosa di straordinario.",
+    "subtitle": "Il sito di Castro's Exotics è momentaneamente in aggiornamento per nuovi esemplari, foto e migliorie. Torneremo online a brevissimo.",
+    "etaLabel": "Torneremo online a breve",
+    "showContacts": true
+  }
+}

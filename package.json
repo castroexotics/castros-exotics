@@ -1,0 +1,35 @@
+{
+  "name": "castros-exotics-rebrand-v2",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5174",
+    "bot": "node server/order-bot.mjs",
+    "build": "tsc -b && vite build",
+    "start:prod": "node server/order-bot.mjs --prod",
+    "preview": "vite preview --port 5174"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/dm-sans": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/outfit": "^5.3.0",
+    "@google/genai": "^3.6.1",
+    "@whiskeysockets/baileys": "^7.0.0-rc14",
+    "lucide-react": "^0.469.0",
+    "nodemailer": "^10.6.1",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.11"
+  }
+}

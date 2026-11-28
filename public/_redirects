@@ -1,0 +1,3 @@
+# Cloudflare Pages SPA fallback routing (React + Vite)
+# Nota: le Pages Functions in /functions/api/* hanno precedenza automatica su questa regola.
+/*    /index.html   200
