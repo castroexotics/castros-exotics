@@ -2099,7 +2099,7 @@
     }
   ],
   "maintenanceMode": {
-    "enabled": true,
+    "enabled": false,
     "badge": "MANUTENZIONE IN CORSO",
     "title": "Stiamo preparando qualcosa di straordinario.",
     "subtitle": "Il sito di Castro's Exotics è momentaneamente in aggiornamento per nuovi esemplari, foto e migliorie. Torneremo online a brevissimo.",
