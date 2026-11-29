@@ -202,7 +202,7 @@
         "id": "pair-bn-26-01",
         "code": "BN-26-01",
         "year": 2026,
-        "title": "Black Night Pure × Black Night Mack Snow",
+        "title": "Black Night Mack Snow × Black Night Mack Snow",
         "scientificName": "Eublepharis macularius",
         "status": "incubating",
         "goal": "Nascite attese: Pure Black Night & Black Night Mack Snow alta saturazione melanica",
@@ -493,10 +493,13 @@
     "bloodlinesLabel": "LINEE GENETICHE:",
     "bloodlines": [
       "Ferdinand Zuurmond (Black Night)",
-      "Rose Pink Bloodline",
-      "Mooncake Geckos",
-      "Egzo City Selection",
-      "Grande Terre High Red"
+      "Grande Terre High Red",
+      "Black Blood",
+      "Cremisi Line",
+      "Original Lava line",
+      "OG Tangerine",
+      "Frappuccino red",
+      "Red phantom"
     ]
   },
   "fairsSection": {
