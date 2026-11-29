@@ -134,7 +134,7 @@
         "tag": "FORMULA CASTRO’S",
         "title": "Terraristica, Piante & Accessori",
         "subtitle": "Substrati naturali, sfondi bioattivi, calcio e piante vive",
-        "image": "/assets/categories/piante.jpg",
+        "image": "/assets/uploads/stux-leaf-1139589-1920-1795917602227.jpg",
         "size": "md"
       },
       {
@@ -945,10 +945,10 @@
     {
       "id": "piante",
       "macroId": "terraristica",
-      "label": "Piante",
+      "label": "Piante e Talee",
       "labelEn": "Plants",
       "subtitle": "Bromelie, Pothos, Fittonia e botaniche sicure per terrari",
-      "image": "/assets/uploads/vvveronka-leaves-8542406-1920-1795917338652.jpg"
+      "image": "/assets/uploads/stux-leaf-1139589-1920-1795917602227.jpg"
     }
   ],
   "products": [
