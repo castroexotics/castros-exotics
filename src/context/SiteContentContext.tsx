@@ -1,15 +1,16 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { INITIAL_SITE_CONTENT, type SiteContent } from '../data/siteContent';
 import {
-  clearStoredGithubPat,
+  clearStoredCmsPassword,
   dataUrlToBase64,
-  getStoredGithubPat,
-  listGithubMediaAssets,
-  pushChangesToGithub,
+  getStoredCmsPassword,
+  listCmsMediaAssets,
+  publishViaCmsApi,
+  purgeLegacyGithubPatStorage,
   resolveContentPreviewUrls,
   sanitizeUploadFilename,
-  setStoredGithubPat,
-  testGithubConnection,
+  setStoredCmsPassword,
+  verifyCmsPassword,
   type PendingGithubPhoto,
 } from '../utils/githubSync';
 
@@ -61,10 +62,7 @@ interface SiteContentContextValue {
   isAuthenticatedOwner: boolean;
   isDefaultPassword: boolean;
   hasLiveServer: boolean;
-  githubToken: string;
-  hasGithubToken: boolean;
-  setGithubToken: (token: string) => void;
-  clearGithubToken: () => void;
+  hasCloudCmsSession: boolean;
   pendingGithubPhotosCount: number;
   lastGithubCommit: GithubCommitMeta | null;
   lastSaveSummary: string | null;
@@ -76,8 +74,7 @@ interface SiteContentContextValue {
   openAuthModal: () => void;
   closeAuthModal: () => void;
   unlockStaticDraftMode: () => void;
-  loginWithGithubToken: (token: string) => Promise<{ ok: boolean; error?: string; repoFullName?: string }>;
-  loginAsOwner: (passwordOrToken: string) => Promise<{ ok: boolean; error?: string }>;
+  loginAsOwner: (password: string) => Promise<{ ok: boolean; error?: string }>;
   logoutOwner: () => Promise<void>;
   changeOwnerPassword: (currentPassword: string, newPassword: string) => Promise<{ ok: boolean; message?: string; error?: string }>;
   isDirty: boolean;
@@ -146,7 +143,6 @@ const SESSION_OPEN_KEY = 'castros_studio_open';
 const SESSION_VISUAL_KEY = 'castros_studio_visual_mode';
 const SESSION_TAB_KEY = 'castros_studio_tab';
 const OWNER_TOKEN_KEY = 'castros_owner_session_token';
-const OWNER_GH_SESSION_KEY = 'castros_owner_github_unlocked';
 const LOCAL_STATIC_DRAFT_KEY = 'castros_static_site_content_override';
 
 const VALID_TABS: DevEditorTab[] = ['home', 'products', 'categories', 'site', 'media', 'bot', 'security'];
@@ -161,30 +157,16 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       return '';
     }
   });
-  const [githubToken, setGithubTokenState] = useState<string>(() => getStoredGithubPat());
-  const hasGithubToken = githubToken.trim().length > 0;
+  const [cmsPassword, setCmsPasswordState] = useState<string>(() => {
+    purgeLegacyGithubPatStorage();
+    return getStoredCmsPassword();
+  });
+  const hasCloudCmsSession = cmsPassword.trim().length > 0;
   const pendingGithubPhotosRef = useRef<Map<string, PendingGithubPhoto>>(new Map());
   const publishedPreviewAliasRef = useRef<Map<string, string>>(new Map());
   const [pendingGithubPhotosCount, setPendingGithubPhotosCount] = useState<number>(0);
   const [lastGithubCommit, setLastGithubCommit] = useState<GithubCommitMeta | null>(null);
   const [lastSaveSummary, setLastSaveSummary] = useState<string | null>(null);
-
-  const setGithubToken = useCallback((nextToken: string) => {
-    const cleaned = nextToken.trim();
-    setGithubTokenState(cleaned);
-    setStoredGithubPat(cleaned);
-    setSaveError(null);
-  }, []);
-
-  const clearGithubToken = useCallback(() => {
-    setGithubTokenState('');
-    clearStoredGithubPat();
-    try {
-      localStorage.removeItem(OWNER_GH_SESSION_KEY);
-    } catch {
-      /* ignore */
-    }
-  }, []);
   const [isAuthenticatedOwner, setIsAuthenticatedOwner] = useState<boolean>(false);
   const [isDefaultPassword, setIsDefaultPassword] = useState<boolean>(false);
   const [hasLiveServer, setHasLiveServer] = useState<boolean>(false);
@@ -268,28 +250,20 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
   }, []);
 
-  // 2. Verify saved Owner session: GitHub PAT session (serverless Cloudflare Pages) + optional local Node server
+  // 2. Verify saved Owner session: Cloudflare Pages /api/cms password + optional local Node server
   useEffect(() => {
     let active = true;
 
-    const checkGithubSession = async () => {
-      let ghUnlocked = false;
-      try {
-        ghUnlocked = localStorage.getItem(OWNER_GH_SESSION_KEY) === '1';
-      } catch {
-        ghUnlocked = false;
-      }
-      if (!ghUnlocked || !githubToken.trim()) return;
-      const res = await testGithubConnection(githubToken);
+    const checkCloudCmsSession = async () => {
+      if (!cmsPassword.trim()) return;
+      const res = await verifyCmsPassword(cmsPassword);
       if (!active) return;
       if (res.ok) {
         setIsAuthenticatedOwner(true);
-      } else {
-        try {
-          localStorage.removeItem(OWNER_GH_SESSION_KEY);
-        } catch {
-          /* ignore */
-        }
+      } else if (res.endpointAvailable && res.status === 401) {
+        // Password changed on Cloudflare Pages -> clear stale local password
+        setCmsPasswordState('');
+        clearStoredCmsPassword();
       }
     };
 
@@ -315,7 +289,6 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
         if (json.authenticated) {
           setIsAuthenticatedOwner(true);
         } else if (adminToken) {
-          // Expired or revoked token
           setAdminToken('');
           try {
             localStorage.removeItem(OWNER_TOKEN_KEY);
@@ -328,12 +301,12 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       }
     };
 
-    void checkGithubSession();
+    void checkCloudCmsSession();
     void checkAdminStatus();
     return () => {
       active = false;
     };
-  }, [adminToken, githubToken]);
+  }, [adminToken, cmsPassword]);
 
   // 3. Detect secret Owner URL trigger (#/admin or ?admin=1) in BOTH dev and production
   useEffect(() => {
@@ -406,83 +379,79 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setEditorOpen(true);
   }, []);
 
-  const loginWithGithubToken = useCallback(
-    async (rawToken: string): Promise<{ ok: boolean; error?: string; repoFullName?: string }> => {
-      const cleaned = rawToken.trim();
-      if (!cleaned) {
-        return { ok: false, error: 'Inserisci il tuo GitHub Personal Access Token.' };
-      }
-      const res = await testGithubConnection(cleaned);
-      if (!res.ok) {
-        return { ok: false, error: res.error || 'Token GitHub non valido o senza permessi di scrittura.' };
-      }
-      setGithubToken(cleaned);
-      setIsAuthenticatedOwner(true);
-      setVisitorPreviewMode(false);
-      setAuthModalOpen(false);
-      setEditorOpen(true);
-      try {
-        localStorage.setItem(OWNER_GH_SESSION_KEY, '1');
-      } catch {
-        /* ignore */
-      }
-      return { ok: true, repoFullName: res.repoFullName };
-    },
-    [setGithubToken],
-  );
-
   const loginAsOwner = useCallback(
-    async (passwordOrToken: string): Promise<{ ok: boolean; error?: string }> => {
-      const trimmed = passwordOrToken.trim();
-      const looksLikeGithubPat = /^(github_pat_|ghp_|gho_|ghu_|ghs_)/i.test(trimmed);
-
-      // Serverless mode (Cloudflare Pages) or explicit GitHub PAT -> verify directly against GitHub API
-      if (looksLikeGithubPat || !hasLiveServer) {
-        return loginWithGithubToken(trimmed);
+    async (password: string): Promise<{ ok: boolean; error?: string }> => {
+      const trimmed = password.trim();
+      if (!trimmed) {
+        return { ok: false, error: 'Inserisci la password proprietario.' };
       }
 
-      try {
-        const res = await fetch('/api/admin/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password: trimmed }),
-        });
-        const ctype = res.headers.get('content-type') || '';
-        if (!ctype.includes('application/json')) {
-          return loginWithGithubToken(trimmed);
-        }
-        const json = (await res.json()) as {
-          ok?: boolean;
-          token?: string;
-          isDefaultPassword?: boolean;
-          error?: string;
-        };
-        if (!res.ok || !json.ok || !json.token) {
-          return { ok: false, error: json.error || 'Password errata.' };
-        }
-        setAdminToken(json.token);
+      // 1. Primary serverless login on Cloudflare Pages via /api/cms
+      const cmsRes = await verifyCmsPassword(trimmed);
+      if (cmsRes.ok) {
+        setCmsPasswordState(trimmed);
+        setStoredCmsPassword(trimmed);
         setIsAuthenticatedOwner(true);
-        setIsDefaultPassword(Boolean(json.isDefaultPassword));
         setVisitorPreviewMode(false);
         setAuthModalOpen(false);
         setEditorOpen(true);
-        try {
-          localStorage.setItem(OWNER_TOKEN_KEY, json.token);
-        } catch {
-          /* ignore */
-        }
         return { ok: true };
-      } catch {
-        return loginWithGithubToken(trimmed);
       }
+      if (cmsRes.endpointAvailable) {
+        return { ok: false, error: cmsRes.error || 'Password proprietario errata.' };
+      }
+
+      // 2. Fallback for local Node dev server (when /api/cms Cloudflare Function isn't running)
+      if (hasLiveServer) {
+        try {
+          const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: trimmed }),
+          });
+          const ctype = res.headers.get('content-type') || '';
+          if (ctype.includes('application/json')) {
+            const json = (await res.json()) as {
+              ok?: boolean;
+              token?: string;
+              isDefaultPassword?: boolean;
+              error?: string;
+            };
+            if (!res.ok || !json.ok || !json.token) {
+              return { ok: false, error: json.error || 'Password errata.' };
+            }
+            setAdminToken(json.token);
+            setIsAuthenticatedOwner(true);
+            setIsDefaultPassword(Boolean(json.isDefaultPassword));
+            setVisitorPreviewMode(false);
+            setAuthModalOpen(false);
+            setEditorOpen(true);
+            try {
+              localStorage.setItem(OWNER_TOKEN_KEY, json.token);
+            } catch {
+              /* ignore */
+            }
+            return { ok: true };
+          }
+        } catch {
+          /* fall through */
+        }
+      }
+
+      return {
+        ok: false,
+        error: cmsRes.error || 'Servizio di autenticazione /api/cms non raggiungibile.',
+      };
     },
-    [hasLiveServer, loginWithGithubToken],
+    [hasLiveServer],
   );
 
   const logoutOwner = useCallback(async () => {
     const tok = adminToken;
     setIsAuthenticatedOwner(false);
     setAdminToken('');
+    setCmsPasswordState('');
+    clearStoredCmsPassword();
     setVisualMode(false);
     setEditorOpen(false);
     if (isLocalDev) {
@@ -490,7 +459,6 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
     try {
       localStorage.removeItem(OWNER_TOKEN_KEY);
-      localStorage.removeItem(OWNER_GH_SESSION_KEY);
       sessionStorage.removeItem(SESSION_OPEN_KEY);
       sessionStorage.removeItem(SESSION_VISUAL_KEY);
     } catch {
@@ -611,7 +579,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     try {
       const publishableContent = getPublishableContent();
       const contentJson = `${JSON.stringify(publishableContent, null, 2)}\n`;
-      const trimmedGhToken = githubToken.trim();
+      const activeCmsPassword = cmsPassword.trim();
       const pendingPhotos = Array.from(pendingGithubPhotosRef.current.values());
 
       // 1. If a local/live Node server is running, keep local disk in sync too
@@ -647,15 +615,21 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
         }
       }
 
-      // 2. If GitHub PAT is configured in browser localStorage, push atomically to castroexotics/castros-exotics (main)
-      if (trimmedGhToken) {
-        const ghRes = await pushChangesToGithub({
-          token: trimmedGhToken,
+      // 2. Publish via Cloudflare Pages Function /api/cms (server-side GITHUB_TOKEN -> castroexotics/castros-exotics main)
+      if (activeCmsPassword) {
+        const ghRes = await publishViaCmsApi({
+          password: activeCmsPassword,
           contentJson,
           pendingPhotos,
         });
         if (!ghRes.ok || !ghRes.commitSha || !ghRes.shortSha || !ghRes.commitUrl) {
-          const errMsg = ghRes.error || 'Push su GitHub fallito.';
+          if (ghRes.status === 401) {
+            setCmsPasswordState('');
+            clearStoredCmsPassword();
+            setIsAuthenticatedOwner(false);
+            setAuthModalOpen(true);
+          }
+          const errMsg = ghRes.error || 'Pubblicazione su GitHub non riuscita.';
           setSaveError(errMsg);
           return { ok: false, error: errMsg };
         }
@@ -686,8 +660,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
           /* ignore */
         }
 
-        const photoSuffix =
-          uploadedCount > 0 ? ` + ${uploadedCount} ${uploadedCount === 1 ? 'foto' : 'foto'}` : '';
+        const photoSuffix = uploadedCount > 0 ? ` + ${uploadedCount} foto` : '';
         const summary = `Pubblicato su GitHub (${ghRes.shortSha}${photoSuffix})! Cloudflare aggiornerà il sito in ~30-60s.`;
         setLastSaveSummary(summary);
         return {
@@ -700,8 +673,10 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
         };
       }
 
-      // 3. No GitHub PAT configured: if local server save succeeded, complete cleanly
+      // 3. Local dev save (without Cloudflare /api/cms session)
       if (localSavedOk) {
+        pendingGithubPhotosRef.current.clear();
+        setPendingGithubPhotosCount(0);
         setSavedSnapshot(deepClone(content));
         setLastSavedAt(localSavedAt ?? new Date().toISOString());
         try {
@@ -709,24 +684,17 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
         } catch {
           /* ignore */
         }
-        const summary = 'Modifiche salvate in locale! (Configura un GitHub Token in Accesso per inviarle anche su GitHub.)';
+        const summary = 'Modifiche salvate in locale!';
         setLastSaveSummary(summary);
         return { ok: true, target: 'server', message: summary };
       }
 
-      // 4. Static-only hosting without GitHub PAT: save draft in browser localStorage and remind owner
+      // 4. Static host fallback if user somehow opened without verifying password
       if (!isLocalDev && !hasLiveServer) {
-        try {
-          localStorage.setItem(LOCAL_STATIC_DRAFT_KEY, JSON.stringify(publishableContent));
-          setSavedSnapshot(deepClone(content));
-          setLastSavedAt(new Date().toISOString());
-          const summary =
-            'Salvato solo in bozza su questo browser. Inserisci il tuo GitHub Token nella scheda Accesso per pubblicare online su GitHub.';
-          setLastSaveSummary(summary);
-          return { ok: true, target: 'local-draft', message: summary };
-        } catch {
-          /* ignore */
-        }
+        setAuthModalOpen(true);
+        const errMsg = 'Inserisci la Password Proprietario per pubblicare le modifiche online.';
+        setSaveError(errMsg);
+        return { ok: false, error: errMsg };
       }
 
       throw new Error(lastLocalErr);
@@ -737,7 +705,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     } finally {
       setIsSaving(false);
     }
-  }, [isDev, isLocalDev, hasLiveServer, githubToken, authHeaders, content, getPublishableContent]);
+  }, [isDev, isLocalDev, hasLiveServer, cmsPassword, authHeaders, content, getPublishableContent]);
 
   const saveToDisk = useCallback(async (): Promise<boolean> => {
     const res = await publishChanges();
@@ -747,7 +715,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const fetchMediaAssets = useCallback(async (): Promise<CmsAssetEntry[]> => {
     const stagedAssets: CmsAssetEntry[] = Array.from(pendingGithubPhotosRef.current.values()).map((p) => ({
       url: p.previewUrl,
-      name: `${p.name} (in coda GitHub)`,
+      name: `${p.name} (in coda)`,
       folder: 'uploads',
       size: p.size,
       mtimeMs: p.mtimeMs,
@@ -781,9 +749,9 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       }
     }
 
-    const ghAssets = await listGithubMediaAssets(githubToken);
+    const ghAssets = await listCmsMediaAssets(cmsPassword);
     return mergeUnique(ghAssets);
-  }, [adminToken, isLocalDev, hasLiveServer, githubToken]);
+  }, [adminToken, isLocalDev, hasLiveServer, cmsPassword]);
 
   const uploadMediaFile = useCallback(
     async (file: File): Promise<{ ok: boolean; url?: string; error?: string }> => {
@@ -889,10 +857,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       isAuthenticatedOwner,
       isDefaultPassword,
       hasLiveServer,
-      githubToken,
-      hasGithubToken,
-      setGithubToken,
-      clearGithubToken,
+      hasCloudCmsSession,
       pendingGithubPhotosCount,
       lastGithubCommit,
       lastSaveSummary,
@@ -904,7 +869,6 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       openAuthModal,
       closeAuthModal,
       unlockStaticDraftMode,
-      loginWithGithubToken,
       loginAsOwner,
       logoutOwner,
       changeOwnerPassword,
@@ -945,10 +909,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       isAuthenticatedOwner,
       isDefaultPassword,
       hasLiveServer,
-      githubToken,
-      hasGithubToken,
-      setGithubToken,
-      clearGithubToken,
+      hasCloudCmsSession,
       pendingGithubPhotosCount,
       lastGithubCommit,
       lastSaveSummary,
@@ -958,7 +919,6 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       openAuthModal,
       closeAuthModal,
       unlockStaticDraftMode,
-      loginWithGithubToken,
       loginAsOwner,
       logoutOwner,
       changeOwnerPassword,

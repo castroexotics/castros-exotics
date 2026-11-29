@@ -6,7 +6,6 @@ import {
   Download,
   ExternalLink,
   Eye,
-  EyeOff,
   FileText,
   FolderTree,
   GitBranch,
@@ -26,14 +25,13 @@ import {
   RotateCcw,
   Save,
   ShieldCheck,
-  Trash2,
   Upload,
   Wrench,
   X,
 } from 'lucide-react';
 import { useSiteContent } from '../../context/SiteContentContext';
 import type { SiteContent } from '../../data/siteContent';
-import { GITHUB_BRANCH, GITHUB_OWNER, GITHUB_REPO, testGithubConnection } from '../../utils/githubSync';
+import { GITHUB_BRANCH, GITHUB_OWNER, GITHUB_REPO } from '../../utils/githubSync';
 import { AdminAuthModal } from './AdminAuthModal';
 import { ProductEditorTab } from './ProductEditorTab';
 import { CategoriesEditorTab } from './CategoriesEditorTab';
@@ -52,7 +50,7 @@ const DashboardTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToast })
     isDirty,
     isDefaultPassword,
     hasLiveServer,
-    hasGithubToken,
+    hasCloudCmsSession,
     pendingGithubPhotosCount,
     lastGithubCommit,
     visualMode,
@@ -100,39 +98,40 @@ const DashboardTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToast })
         </div>
       )}
 
-      {/* GitHub Auto-Sync Status Card */}
+      {/* Cloud CMS / GitHub Auto-Sync Status Card */}
       <div className="dev-section-card">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-              <span className={`dev-status-dot ${hasGithubToken ? 'live' : 'private'}`} />
+              <span className={`dev-status-dot ${hasCloudCmsSession ? 'live' : 'private'}`} />
               <strong style={{ fontSize: '0.86rem' }}>
-                {hasGithubToken ? 'GitHub Auto-Sync Attivo' : 'GitHub Auto-Sync non configurato'}
+                {hasCloudCmsSession ? 'Pubblicazione Cloud GitHub Attiva' : 'Modalità Sviluppo Locale'}
               </strong>
             </div>
             <div className="dev-hint" style={{ margin: '3px 0 0' }}>
-              {hasGithubToken ? (
+              {hasCloudCmsSession ? (
                 <>
-                  Cliccando Salva aggiorni automaticamente{' '}
+                  Ogni salvataggio invia prodotti, testi e foto su{' '}
                   <code className="font-mono">
                     {GITHUB_OWNER}/{GITHUB_REPO} ({GITHUB_BRANCH})
-                  </code>
+                  </code>{' '}
+                  via <code className="font-mono">/api/cms</code>
                   {pendingGithubPhotosCount > 0 ? ` · ${pendingGithubPhotosCount} foto in coda` : ''}.
                 </>
               ) : (
                 <>
-                  Incolla il tuo GitHub Personal Access Token (salvato solo in <code className="font-mono">localStorage</code>) per inviare prodotti, testi e foto su GitHub al clic su Salva.
+                  In locale i salvataggi aggiornano i file su disco. Sul sito live la pubblicazione avviene automaticamente via <code className="font-mono">/api/cms</code>.
                 </>
               )}
             </div>
           </div>
           <button
             type="button"
-            className={`btn btn-sm ${hasGithubToken ? 'btn-outline' : 'btn-primary'}`}
+            className="btn btn-sm btn-outline"
             style={{ flexShrink: 0 }}
             onClick={() => setEditorTab('security')}
           >
-            <GitBranch size={13} /> {hasGithubToken ? 'Gestisci' : 'Inserisci Token'}
+            <GitBranch size={13} /> Dettagli
           </button>
         </div>
         {lastGithubCommit && (
@@ -301,7 +300,7 @@ const DashboardTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToast })
             <span className="dev-shortcut-tag">Bot &amp; AI →</span>
           </button>
           <button type="button" className="dev-shortcut-row" onClick={() => setEditorTab('security')}>
-            <span>GitHub Token (auto-push), password riservata e backup JSON</span>
+            <span>Stato pubblicazione GitHub, sessione proprietario e backup JSON</span>
             <span className="dev-shortcut-tag">Accesso →</span>
           </button>
         </div>
@@ -447,10 +446,7 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
     isLocalDev,
     isDefaultPassword,
     hasLiveServer,
-    githubToken,
-    hasGithubToken,
-    setGithubToken,
-    clearGithubToken,
+    hasCloudCmsSession,
     pendingGithubPhotosCount,
     lastGithubCommit,
     lastSaveSummary,
@@ -480,67 +476,10 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
   };
 
   const importInputRef = useRef<HTMLInputElement | null>(null);
-  const [ghTokenDraft, setGhTokenDraft] = useState(githubToken);
-  const [showGhToken, setShowGhToken] = useState(false);
-  const [ghTesting, setGhTesting] = useState(false);
-  const [ghStatus, setGhStatus] = useState<{ ok: boolean; text: string } | null>(null);
-
-  useEffect(() => {
-    setGhTokenDraft(githubToken);
-  }, [githubToken]);
-
   const [curPwd, setCurPwd] = useState('');
   const [newPwd, setNewPwd] = useState('');
   const [pwdSaving, setPwdSaving] = useState(false);
   const [pwdMsg, setPwdMsg] = useState<{ ok: boolean; text: string } | null>(null);
-
-  const handleSaveGithubToken = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = ghTokenDraft.trim();
-    if (!cleaned) {
-      clearGithubToken();
-      setGhStatus({ ok: false, text: 'Token rimosso dal localStorage del browser.' });
-      onToast('GitHub Token rimosso.');
-      return;
-    }
-    setGithubToken(cleaned);
-    setGhStatus({
-      ok: true,
-      text: `Token salvato solo nel localStorage di questo browser. Ora cliccando "Salva" invierai le modifiche su ${GITHUB_OWNER}/${GITHUB_REPO} (${GITHUB_BRANCH}).`,
-    });
-    onToast('GitHub Personal Access Token salvato nel browser!');
-  };
-
-  const handleTestGithubToken = async () => {
-    const candidate = (ghTokenDraft || githubToken).trim();
-    if (!candidate) {
-      setGhStatus({ ok: false, text: 'Incolla prima il tuo GitHub Personal Access Token.' });
-      return;
-    }
-    setGhTesting(true);
-    setGhStatus(null);
-    const res = await testGithubConnection(candidate);
-    setGhTesting(false);
-    if (res.ok) {
-      if (candidate !== githubToken) {
-        setGithubToken(candidate);
-      }
-      setGhStatus({
-        ok: true,
-        text: `Connesso con successo a ${res.repoFullName} (branch ${GITHUB_BRANCH}) con permessi di scrittura!`,
-      });
-      onToast('Connessione GitHub verificata!');
-    } else {
-      setGhStatus({ ok: false, text: res.error || 'Connessione GitHub non riuscita.' });
-    }
-  };
-
-  const handleClearGithubToken = () => {
-    clearGithubToken();
-    setGhTokenDraft('');
-    setGhStatus({ ok: false, text: 'Token GitHub rimosso dal localStorage.' });
-    onToast('GitHub Token rimosso dal browser.');
-  };
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -589,13 +528,13 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
 
   return (
     <div className="dev-form-stack">
-      {/* GitHub Direct Publish Configuration */}
-      <form className="dev-section-card" onSubmit={handleSaveGithubToken}>
+      {/* Cloudflare Server-Side GitHub Publish Status */}
+      <div className="dev-section-card">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <GitBranch size={17} color="#34d399" />
             <div className="dev-card-title" style={{ margin: 0 }}>
-              Salvataggio Automatico su GitHub
+              Pubblicazione Automatica su GitHub
             </div>
           </div>
           <span
@@ -604,71 +543,37 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
               fontSize: '0.68rem',
               padding: '2px 8px',
               borderRadius: '999px',
-              background: hasGithubToken ? 'rgba(16, 185, 129, 0.16)' : 'rgba(245, 158, 11, 0.16)',
-              color: hasGithubToken ? '#34d399' : '#fbbf24',
-              border: `1px solid ${hasGithubToken ? 'rgba(16, 185, 129, 0.35)' : 'rgba(245, 158, 11, 0.35)'}`,
+              background: hasCloudCmsSession ? 'rgba(16, 185, 129, 0.16)' : 'rgba(245, 158, 11, 0.16)',
+              color: hasCloudCmsSession ? '#34d399' : '#fbbf24',
+              border: `1px solid ${hasCloudCmsSession ? 'rgba(16, 185, 129, 0.35)' : 'rgba(245, 158, 11, 0.35)'}`,
             }}
           >
-            {hasGithubToken ? 'ATTIVO' : 'NON CONFIGURATO'}
+            {hasCloudCmsSession ? 'ATTIVO (/api/cms)' : 'LOCALE'}
           </span>
         </div>
 
-        <p className="dev-hint" style={{ margin: '0 0 10px', lineHeight: 1.5 }}>
-          Quando clicchi su <strong>Salva / Pubblica</strong>, i file aggiornati (prodotti, testi in{' '}
-          <code className="font-mono">src/data/siteContent.json</code> e nuove foto in{' '}
-          <code className="font-mono">public/assets/uploads/</code>) vengono inviati automaticamente al repository{' '}
+        <p className="dev-hint" style={{ margin: '0 0 8px', lineHeight: 1.5 }}>
+          Quando clicchi su <strong>Salva / Pubblica</strong>, Cloudflare Pages Function (<code className="font-mono">/api/cms</code>) verifica la tua password proprietario lato server e invia automaticamente{' '}
+          <code className="font-mono">src/data/siteContent.json</code> e le nuove foto in{' '}
+          <code className="font-mono">public/assets/uploads/</code> al repository{' '}
           <code className="font-mono">
             {GITHUB_OWNER}/{GITHUB_REPO}
           </code>{' '}
           (branch <code className="font-mono">{GITHUB_BRANCH}</code>).
         </p>
 
-        <div className="dev-field">
-          <label className="dev-label" htmlFor="dev-github-pat-input">
-            GitHub Personal Access Token (salvato solo nel localStorage del browser)
-          </label>
-          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-            <input
-              id="dev-github-pat-input"
-              type={showGhToken ? 'text' : 'password'}
-              className="field-input dev-input-sm font-mono"
-              style={{ flex: 1 }}
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="github_pat_... oppure ghp_..."
-              value={ghTokenDraft}
-              onChange={(e) => setGhTokenDraft(e.target.value)}
-            />
-            <button
-              type="button"
-              className="icon-btn"
-              style={{ width: '36px', height: '36px', flexShrink: 0 }}
-              onClick={() => setShowGhToken((s) => !s)}
-              title={showGhToken ? 'Nascondi token' : 'Mostra token'}
-              aria-label={showGhToken ? 'Nascondi token' : 'Mostra token'}
-            >
-              {showGhToken ? <EyeOff size={15} /> : <Eye size={15} />}
-            </button>
-          </div>
-          <div className="dev-hint" style={{ marginTop: '5px', fontSize: '0.73rem' }}>
-            Sicurezza: il token resta esclusivamente nel <code className="font-mono">localStorage</code> di questo dispositivo e non viene mai salvato nel codice o committato su GitHub. Permesso richiesto: <strong>Contents: Read and write</strong> (Fine-grained PAT su <code className="font-mono">{GITHUB_REPO}</code>) oppure scope <code className="font-mono">repo</code> (Classic PAT).
-          </div>
+        <div className="dev-hint" style={{ fontSize: '0.73rem', lineHeight: 1.45 }}>
+          Sicurezza: la password viene verificata lato server tramite <code className="font-mono">ADMIN_PASSWORD</code> e il push su GitHub usa il <code className="font-mono">GITHUB_TOKEN</code> protetto tra le variabili d&apos;ambiente di Cloudflare Pages (nessun token viene mai esposto nel browser o nel codice).
         </div>
 
-        {ghStatus && (
-          <div className={ghStatus.ok ? 'dev-alert-success' : 'dev-alert-error'} style={{ marginBottom: '8px' }}>
-            {ghStatus.text}
-          </div>
-        )}
-
         {pendingGithubPhotosCount > 0 && (
-          <div className="dev-alert-warn" style={{ marginBottom: '8px' }}>
+          <div className="dev-alert-warn" style={{ marginTop: '10px' }}>
             Hai <strong>{pendingGithubPhotosCount}</strong> {pendingGithubPhotosCount === 1 ? 'nuova foto pronta' : 'nuove foto pronte'} per essere caricate su GitHub al prossimo salvataggio.
           </div>
         )}
 
         {lastGithubCommit && (
-          <div className="dev-alert-success" style={{ marginBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="dev-alert-success" style={{ marginTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
             <span>
               Ultimo push: <code className="font-mono">{lastGithubCommit.shortSha}</code>
               {lastGithubCommit.uploadedPhotosCount > 0 ? ` (+${lastGithubCommit.uploadedPhotosCount} foto)` : ''} ·{' '}
@@ -685,32 +590,7 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
             </a>
           </div>
         )}
-
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <button type="submit" className="btn btn-primary btn-sm" style={{ flex: 1 }}>
-            <Save size={13} /> Salva Token
-          </button>
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            disabled={ghTesting || !(ghTokenDraft || githubToken).trim()}
-            onClick={() => void handleTestGithubToken()}
-          >
-            <RefreshCw size={13} className={ghTesting ? 'dev-spin' : undefined} />{' '}
-            {ghTesting ? 'Verifico...' : 'Testa Connessione'}
-          </button>
-          {hasGithubToken && (
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={handleClearGithubToken}
-              title="Rimuovi token dal browser"
-            >
-              <Trash2 size={13} /> Rimuovi
-            </button>
-          )}
-        </div>
-      </form>
+      </div>
 
       {/* Maintenance / Private Mode Full Controls */}
       <div className={`dev-section-card dev-maint-toggle-card ${maint.enabled ? 'is-private' : ''}`}>
@@ -824,7 +704,7 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
               }
             }}
           >
-            <Save size={14} /> {isSaving ? (hasGithubToken ? 'Invio a GitHub...' : 'Salvo...') : hasGithubToken ? 'Salva su GitHub' : 'Salva & Pubblica'}
+            <Save size={14} /> {isSaving ? (hasCloudCmsSession ? 'Invio a GitHub...' : 'Salvo...') : hasCloudCmsSession ? 'Salva su GitHub' : 'Salva & Pubblica'}
           </button>
         </div>
       </div>
@@ -942,10 +822,10 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
           >
             <Save size={14} />{' '}
             {isSaving
-              ? hasGithubToken
+              ? hasCloudCmsSession
                 ? 'Invio a GitHub...'
                 : 'Salvataggio...'
-              : hasGithubToken
+              : hasCloudCmsSession
                 ? 'Salva su GitHub'
                 : 'Pubblica Modifiche'}
           </button>
@@ -998,10 +878,8 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
 export const DevEditorStudio: React.FC = () => {
   const {
     isDev,
-    isLocalDev,
-    hasLiveServer,
     isAuthenticatedOwner,
-    hasGithubToken,
+    hasCloudCmsSession,
     pendingGithubPhotosCount,
     lastGithubCommit,
     isDirty,
@@ -1040,20 +918,20 @@ export const DevEditorStudio: React.FC = () => {
   };
 
   const saveCtaLabel = isSaving
-    ? hasGithubToken
+    ? hasCloudCmsSession
       ? 'Invio a GitHub...'
       : 'Salvataggio...'
-    : hasGithubToken
+    : hasCloudCmsSession
       ? pendingGithubPhotosCount > 0
         ? `Salva su GitHub (+${pendingGithubPhotosCount} foto)`
         : 'Salva su GitHub'
       : 'Pubblica Modifiche';
 
   const shortSaveLabel = isSaving
-    ? hasGithubToken
+    ? hasCloudCmsSession
       ? 'Invio...'
       : 'Salvo...'
-    : hasGithubToken
+    : hasCloudCmsSession
       ? 'Salva su GitHub'
       : 'Pubblica';
 
@@ -1107,7 +985,7 @@ export const DevEditorStudio: React.FC = () => {
                 className="dev-dock-btn save-highlight"
                 disabled={isSaving}
                 onClick={() => void handleSave()}
-                title={hasGithubToken ? 'Invia modifiche e foto su GitHub (branch main)' : 'Salva e pubblica subito le modifiche'}
+                title={hasCloudCmsSession ? 'Invia modifiche e foto su GitHub (branch main)' : 'Salva e pubblica subito le modifiche'}
               >
                 <Save size={15} />
                 <span>{shortSaveLabel}</span>
@@ -1238,19 +1116,6 @@ export const DevEditorStudio: React.FC = () => {
                   >
                     Commit <ExternalLink size={12} />
                   </a>
-                </div>
-              )}
-
-              {!hasGithubToken && !isLocalDev && !hasLiveServer && isDirty && (
-                <div className="dev-alert-warn" style={{ margin: '0 16px 8px' }}>
-                  Nessun GitHub Token salvato: per inviare le modifiche su{' '}
-                  <code className="font-mono">
-                    {GITHUB_OWNER}/{GITHUB_REPO}
-                  </code>
-                  ,{' '}
-                  <button type="button" className="dev-inline-link" onClick={() => setEditorTab('security')}>
-                    incolla il token in Accesso →
-                  </button>
                 </div>
               )}
 
