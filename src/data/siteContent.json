@@ -199,6 +199,102 @@
     "currentYear": 2027,
     "pairs": [
       {
+        "id": "pair-mx18v7fw",
+        "code": "Frappuccino red",
+        "year": 2027,
+        "title": "Frappuccino red x Red phantom porthole",
+        "scientificName": "Correlophus ciliatus",
+        "status": "planned",
+        "goal": "Nascite attese: Lilly, Frappuccino, cappuccino (si spera red)",
+        "notes": "",
+        "sire": {
+          "name": "Rogue",
+          "morph": "Red phantom porthole (Cremisi Line)",
+          "year": "CB 2021",
+          "lineage": "Mooncake geckos",
+          "image": "/assets/uploads/copia-di-ryuk-1-1795759231015.png"
+        },
+        "dame": {
+          "name": "Akira",
+          "morph": "Frappuccino red (spot)",
+          "year": "CB 2025",
+          "lineage": "New Caledonia Geckos",
+          "image": "/assets/uploads/5212881-1795920904498.jpg"
+        }
+      },
+      {
+        "id": "pair-mx18gxtg",
+        "code": "Red tricolor ",
+        "year": 2027,
+        "title": "Red Tricolor pinstripe x Red tricolor high coverage",
+        "scientificName": "Correlophus ciliatus",
+        "status": "planned",
+        "goal": "Nascite attese: Red tricolor top quality",
+        "notes": "",
+        "sire": {
+          "name": "Vlad",
+          "morph": "Red tricolor pinstripe",
+          "year": "CB 2024",
+          "lineage": "Castro's Exotics",
+          "image": "/assets/uploads/a251631-1795920653878.jpg"
+        },
+        "dame": {
+          "name": "Lilith",
+          "morph": "Red tricolor high white coverage",
+          "year": "CB 2024",
+          "lineage": "K.M. Reptiles",
+          "image": "/assets/uploads/5201657-1795920662712.jpg"
+        }
+      },
+      {
+        "id": "pair-mx188ll3",
+        "code": "Progetto Lilly red phantom",
+        "year": 2027,
+        "title": "Red phantom porthole x Lilly white het red",
+        "scientificName": "Correlophus ciliatus",
+        "status": "planned",
+        "goal": "Nascite attese: Lilly red het phantom",
+        "notes": "",
+        "sire": {
+          "name": "Rogue",
+          "morph": "Red phantom porthole (Cremisi line)",
+          "year": "CB 2021",
+          "lineage": "Mooncake Geckos",
+          "image": "/assets/uploads/copia-di-ryuk-1-1795759231015.png"
+        },
+        "dame": {
+          "name": "Reshiram",
+          "morph": "Lilly white het red",
+          "year": "CB 2024",
+          "lineage": "Castro's Exotics",
+          "image": "/assets/uploads/4232574-1795919974026.jpg"
+        }
+      },
+      {
+        "id": "pair-mx180hec",
+        "code": "Progetto Blood Skeleton Line",
+        "year": 2027,
+        "title": "Red phantom porthole (Blood Skeleton line Project)",
+        "scientificName": "Correlophus ciliatus",
+        "status": "planned",
+        "goal": "Nascite attese: Primi soggetti per selezionare il tipico pattern laterale verticale di Yakuza, per fissarlo e creare un porthole scheletrato pulito su base rosso scuro.",
+        "notes": "",
+        "sire": {
+          "name": "Rogue",
+          "morph": "Red phantom porthole (Cremisi Line)",
+          "year": "CB 2021",
+          "lineage": "Mooncake Geckos",
+          "image": "/assets/uploads/copia-di-ryuk-1-1795759231015.png"
+        },
+        "dame": {
+          "name": "Yakuza",
+          "morph": "Red phantom porthole High coverage",
+          "year": "CB 2024",
+          "lineage": "Rose pink Geckos (Korea line)",
+          "image": "/assets/uploads/_a071253-1795759261775.jpg"
+        }
+      },
+      {
         "id": "pair-bn-26-01",
         "code": "Progetto BN MS",
         "year": 2026,
