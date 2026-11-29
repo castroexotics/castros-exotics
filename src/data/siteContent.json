@@ -199,6 +199,30 @@
     "currentYear": 2027,
     "pairs": [
       {
+        "id": "pair-mx190ir8",
+        "code": "Proegtto AFT",
+        "year": 2027,
+        "title": "Coppia African Fat Tail",
+        "scientificName": "Hemitheconyx caudicinctus",
+        "status": "planned",
+        "goal": "Nascite attese: Si spera di confermare l'het patternless di Ellie per ottenere dei patternless tangerine amel",
+        "notes": "",
+        "sire": {
+          "name": "Gabriele",
+          "morph": "Amel tangerine stinger het Patternless 100% (Pure Prohorchik line)",
+          "year": "CB 2025",
+          "lineage": "WOG (World of Geckos)",
+          "image": "/assets/uploads/unnamed-1795921526513.jpg"
+        },
+        "dame": {
+          "name": "Ellie",
+          "morph": "Whiteout amel Prohorchik cross ph patternless",
+          "year": "CB 2024",
+          "lineage": "Wild Geco Ennio",
+          "image": "/assets/uploads/a231559-1795921118633.jpg"
+        }
+      },
+      {
         "id": "pair-mx18v7fw",
         "code": "Frappuccino red",
         "year": 2027,
