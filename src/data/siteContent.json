@@ -110,7 +110,7 @@
         "tag": "BIOATTIVO & COLLEZIONE",
         "title": "Artropodi",
         "subtitle": "Isopodi da collezione, millepiedi e blatte ornamentali",
-        "image": "/assets/products/cubaris-papaya.webp",
+        "image": "/assets/uploads/img-5314-2-1795916873265.jpg",
         "size": "md"
       },
       {
@@ -804,7 +804,7 @@
       "label": "Ciliatus",
       "labelEn": "Crested Geckos",
       "subtitle": "Correlophus ciliatus e gechi arboricoli della Nuova Caledonia",
-      "image": "/assets/hero-gecko-red-bicolor-natural.jpg"
+      "image": "/assets/hero-gecko-custom-v2.jpg"
     },
     {
       "id": "chahoua",
@@ -812,7 +812,7 @@
       "label": "Chahoua",
       "labelEn": "Chahoua Geckos",
       "subtitle": "Mniarogekko chahoua Grande Terre & Pine Island da linee europee",
-      "image": "/assets/products/chahoua-red.jpg"
+      "image": "/assets/uploads/3230471-1795916165470.jpg"
     },
     {
       "id": "leopardini",
@@ -820,7 +820,7 @@
       "label": "Leopardini",
       "labelEn": "Leopard Geckos",
       "subtitle": "Eublepharis macularius Black Night e linee dark selezionate",
-      "image": "/assets/products/black-night-male.jpg"
+      "image": "/assets/uploads/c041861-2-1795916184047.jpg"
     },
     {
       "id": "lugubris",
@@ -836,23 +836,23 @@
       "label": "Migali / Tarantole",
       "labelEn": "Tarantulas",
       "subtitle": "Migali nate in cattività per neofiti e collezionisti",
-      "image": "/assets/products/grammostola.jpg"
+      "image": "/assets/uploads/2183233-1795915711541.jpg"
     },
     {
       "id": "true-spiders",
       "macroId": "aracnidi",
       "label": "True Spiders",
       "labelEn": "True Spiders",
-      "subtitle": "Ragni saltatori e specie araneomorfe selezionate",
-      "image": "/assets/categories/true-spiders.jpg"
+      "subtitle": "Ragni saltatori e Araneomorfi",
+      "image": "/assets/uploads/7261916-1795916376335.jpg"
     },
     {
       "id": "scorpioni",
       "macroId": "aracnidi",
       "label": "Scorpioni",
       "labelEn": "Scorpions",
-      "subtitle": "Scorpioni forestali CB robusti e affascinanti",
-      "image": "/assets/products/heterometrus.jpg"
+      "subtitle": "Scorpioni CB robusti e affascinanti",
+      "image": "/assets/uploads/2264267-2-1795916390678.jpg"
     },
     {
       "id": "amblypygi",
@@ -860,23 +860,23 @@
       "label": "Amblypygi",
       "labelEn": "Whip Spiders",
       "subtitle": "Predatori notturni privi di veleno nati in cattività",
-      "image": "/assets/products/charinus.jpg"
+      "image": "/assets/uploads/2270214-1795916398123.jpg"
     },
     {
       "id": "isopodi",
       "macroId": "artropodi",
       "label": "Isopodi",
       "labelEn": "Isopods",
-      "subtitle": "Colonie Cubaris, Armadillidium e spazzini bioattivi",
-      "image": "/assets/products/cubaris-papaya.webp"
+      "subtitle": "Colonie starter di meravigliosi spazzini del substrato",
+      "image": "/assets/uploads/img-5314-2-1795916855130.jpg"
     },
     {
       "id": "millepiedi",
       "macroId": "artropodi",
       "label": "Millepiedi",
       "labelEn": "Millipedes",
-      "subtitle": "Spirostreptus e diplopodi detritivori pacifici CB",
-      "image": "/assets/products/spirostreptus.webp"
+      "subtitle": "Millepiedi detritivori pacifici",
+      "image": "/assets/uploads/20220918-202127978-ios-1795916958644.jpg"
     },
     {
       "id": "blatte-ornamentali",
@@ -884,7 +884,7 @@
       "label": "Blatte Ornamentali",
       "labelEn": "Ornamental Roaches",
       "subtitle": "Colonie ornamentali e specie selezionate d’allevamento",
-      "image": "/assets/products/gyna.webp"
+      "image": "/assets/uploads/20220726-184610-1795916881857.jpg"
     },
     {
       "id": "poecilidi",
@@ -892,15 +892,15 @@
       "label": "Poecilidi",
       "labelEn": "Poeciliids",
       "subtitle": "Guppy, Endler e linee selezionate d’acqua dolce",
-      "image": "/assets/categories/poecilidi.jpg"
+      "image": "/assets/uploads/zucky123-aquarium-4423057-1795917052230.jpg"
     },
     {
       "id": "neocaridine",
       "macroId": "acquatici",
       "label": "Neocaridine",
       "labelEn": "Neocaridina Shrimp",
-      "subtitle": "Caridine nane d’acqua dolce in linee cromatiche pure",
-      "image": "/assets/categories/neocaridine.jpg"
+      "subtitle": "Caridine selezionate ",
+      "image": "/assets/uploads/lshman000-red-4338399-1795917159878.jpg"
     },
     {
       "id": "kit-migali",
@@ -948,7 +948,7 @@
       "label": "Piante",
       "labelEn": "Plants",
       "subtitle": "Bromelie, Pothos, Fittonia e botaniche sicure per terrari",
-      "image": "/assets/categories/piante.jpg"
+      "image": "/assets/uploads/vvveronka-leaves-8542406-1920-1795917338652.jpg"
     }
   ],
   "products": [
@@ -1951,7 +1951,7 @@
       "tag": "HOLDBACK & BREEDERS",
       "subtitle": "Ciliatus, Chahoua, Leopardini e Lugubris da linee europee certificate",
       "subtitleEn": "Selected Ciliatus, Chahoua, Leopard and Mourning geckos from top European bloodlines",
-      "image": "/assets/hero-gecko-red-bicolor-natural.jpg"
+      "image": "/assets/uploads/dsc00103-1795915694209.jpg"
     },
     {
       "id": "aracnidi",
@@ -1960,7 +1960,7 @@
       "tag": "MIGALI, SCORPIONI & RAGNI",
       "subtitle": "Migali CB, ragni saltatori, scorpioni e amblipigi",
       "subtitleEn": "Captive-bred tarantulas, true spiders, forest scorpions and whip spiders",
-      "image": "/assets/banner-arthropods.jpg"
+      "image": "/assets/uploads/2192285-2-1795915672048.jpg"
     },
     {
       "id": "artropodi",
@@ -1969,7 +1969,7 @@
       "tag": "BIOATTIVO & COLLEZIONE",
       "subtitle": "Isopodi da collezione, millepiedi e blatte ornamentali",
       "subtitleEn": "Collector isopods, giant millipedes and ornamental captive-bred roaches",
-      "image": "/assets/products/cubaris-papaya.webp"
+      "image": "/assets/uploads/img-5314-2-1795916873265.jpg"
     },
     {
       "id": "acquatici",
