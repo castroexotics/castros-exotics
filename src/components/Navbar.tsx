@@ -327,60 +327,83 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </button>
                   </div>
 
-                  {/* 2-Level Hierarchy: 6 Macro-categories with Nested Subcategory Pills */}
-                  <div className="v2-mega-grid v2-mega-hierarchy-grid">
+                  {/* 2-Level Hierarchy: 6 Miniaturized Homepage Bento Macro-Category Cards */}
+                  <div className="v2-mega-bento-grid">
                     {content.macroCategories.map((macro) => {
                       const subs = content.categories.filter((c) => c.id !== 'all' && c.macroId === macro.id);
                       const isMacroActive = activeMacro === macro.id;
+                      const count = macroCounts[macro.id] ?? 0;
+                      const cardImage = bentoImageById[macro.id] || macro.image || content.brand.logoImage;
+                      const label = lang === 'it' ? macro.label : macro.labelEn;
+
                       return (
                         <div
                           key={macro.id}
-                          className={`v2-mega-card v2-mega-macro-card ${isMacroActive ? 'active' : ''}`}
+                          role="button"
+                          tabIndex={0}
+                          className={`v2-mega-bento-card ${isMacroActive ? 'is-active' : ''}`}
+                          onClick={() => jumpToMacro(macro.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              jumpToMacro(macro.id);
+                            }
+                          }}
                         >
-                          <button
-                            type="button"
-                            className="v2-mega-macro-head"
-                            onClick={() => jumpToMacro(macro.id)}
-                          >
-                            <img
-                              src={macro.image || content.brand.logoImage}
-                              alt={macro.label}
-                              loading="lazy"
-                              decoding="async"
-                              className="v2-mega-thumb"
-                            />
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div className="v2-mega-card-top">
-                                <span className="v2-mega-card-title">
-                                  {lang === 'it' ? macro.label : macro.labelEn}
-                                </span>
-                                <span className="v2-count-pill">{macroCounts[macro.id] ?? 0}</span>
-                              </div>
-                              <div className="v2-mega-card-sub">
-                                {lang === 'it' ? macro.subtitle : macro.subtitleEn}
-                              </div>
-                            </div>
-                          </button>
+                          <img
+                            src={cardImage}
+                            alt={label}
+                            loading="lazy"
+                            decoding="async"
+                            className="v2-drawer-macro-img"
+                          />
+                          <div className="v2-drawer-macro-scrim v2-mega-bento-scrim" />
 
-                          {subs.length > 0 && (
-                            <div className="v2-mega-sub-pills">
-                              {subs.map((sub) => {
-                                const subId = sub.id as SubcategoryId;
-                                const isSubActive = activeSubcategory === subId;
-                                return (
-                                  <button
-                                    key={subId}
-                                    type="button"
-                                    className={`v2-mega-sub-pill ${isSubActive ? 'active' : ''}`}
-                                    onClick={() => jumpToSubcategory(macro.id, subId)}
-                                  >
-                                    <span>{lang === 'it' ? sub.label : sub.labelEn}</span>
-                                    <span className="v2-mega-sub-pill-count">{subCounts[subId] ?? 0}</span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          )}
+                          <div className="v2-drawer-macro-top">
+                            <span className={`v2-drawer-macro-badge font-mono ${count === 0 ? 'is-incoming' : ''}`}>
+                              {count > 0 ? (
+                                <>
+                                  <span className="v2-bento-live-dot" aria-hidden="true" />
+                                  <span>{count}</span>
+                                </>
+                              ) : (
+                                <Sparkles size={10} />
+                              )}
+                            </span>
+                            <span className="v2-drawer-macro-arrow" aria-hidden="true">
+                              <ArrowUpRight size={13} />
+                            </span>
+                          </div>
+
+                          <div className="v2-mega-bento-content">
+                            <div className="v2-mega-bento-title">{label}</div>
+                            {subs.length > 0 && (
+                              <div className="v2-mega-bento-chips">
+                                {subs.map((sub) => {
+                                  const subId = sub.id as SubcategoryId;
+                                  const isSubActive = activeSubcategory === subId;
+                                  const subLabel = (lang === 'it' ? sub.label : sub.labelEn).replace(
+                                    /^Starter Kit\s+/i,
+                                    'Kit ',
+                                  );
+                                  return (
+                                    <button
+                                      key={subId}
+                                      type="button"
+                                      className={`v2-mega-bento-chip ${isSubActive ? 'active' : ''}`}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        jumpToSubcategory(macro.id, subId);
+                                      }}
+                                    >
+                                      <span>{subLabel}</span>
+                                      <span className="v2-mega-bento-chip-count">{subCounts[subId] ?? 0}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       );
                     })}
@@ -394,7 +417,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onClick={() => jumpToSection('riproduttori')}
                       >
                         <Dna size={13} color="var(--crimson-bright)" />
-                        <span>{lang === 'it' ? 'Riproduttori & Coppie 2026' : '2026 Breeders & Pairs'}</span>
+                        <span>
+                          {lang === 'it'
+                            ? `Riproduttori & Coppie ${content.breedersShowcase.currentYear}`
+                            : `${content.breedersShowcase.currentYear} Breeders & Pairs`}
+                        </span>
                       </button>
                       <button
                         type="button"

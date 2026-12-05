@@ -14068,3 +14068,176 @@ body,
     font-size: 0.86rem;
   }
 }
+
+/* ==========================================================================
+   V2 DESKTOP SHOP MEGA-MENU — MATCHING BENTO MINI-CARDS AESTHETIC
+   ========================================================================== */
+
+.v2-mega-menu.v2-unified-mega {
+  width: min(832px, calc(100vw - 32px));
+  padding: 16px 18px 16px;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 80% 34% at 50% 0%, rgba(220, 38, 38, 0.11), transparent 70%),
+    linear-gradient(180deg, #0d0d13 0%, #07070b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-top: 2px solid var(--crimson-bright);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 28px 72px rgba(0, 0, 0, 0.88);
+}
+
+.v2-mega-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.v2-mega-bento-card {
+  position: relative;
+  min-height: 156px;
+  padding: 11px 12px 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #131318;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 28px -16px rgba(0, 0, 0, 0.84);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 240ms ease;
+}
+
+.v2-mega-bento-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(239, 68, 68, 0.74);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 18px 36px -14px rgba(220, 38, 38, 0.36),
+    0 12px 24px -12px rgba(0, 0, 0, 0.9);
+}
+
+.v2-mega-bento-card:active {
+  transform: scale(0.985);
+}
+
+.v2-mega-bento-card.is-active {
+  border-color: rgba(239, 68, 68, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 14px 30px -12px rgba(220, 38, 38, 0.5),
+    0 10px 20px -10px rgba(0, 0, 0, 0.88);
+}
+
+.v2-mega-bento-card:hover .v2-drawer-macro-img,
+.v2-mega-bento-card.is-active .v2-drawer-macro-img {
+  transform: scale(1.065);
+  filter: brightness(1.08) contrast(1.08) saturate(1.16);
+}
+
+.v2-mega-bento-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 6, 10, 0.06) 0%,
+    rgba(6, 6, 10, 0.24) 36%,
+    rgba(6, 6, 10, 0.82) 68%,
+    rgba(6, 6, 10, 0.96) 100%
+  );
+}
+
+.v2-mega-bento-card:hover .v2-mega-bento-scrim,
+.v2-mega-bento-card.is-active .v2-mega-bento-scrim {
+  background:
+    radial-gradient(circle at 86% 96%, rgba(220, 38, 38, 0.2), transparent 58%),
+    linear-gradient(
+      180deg,
+      rgba(6, 6, 10, 0.03) 0%,
+      rgba(6, 6, 10, 0.18) 38%,
+      rgba(6, 6, 10, 0.78) 70%,
+      rgba(6, 6, 10, 0.95) 100%
+    );
+}
+
+.v2-mega-bento-card:hover .v2-drawer-macro-arrow,
+.v2-mega-bento-card.is-active .v2-drawer-macro-arrow {
+  background: var(--crimson);
+  border-color: var(--crimson-bright);
+  box-shadow: 0 5px 16px -3px rgba(220, 38, 38, 0.78);
+}
+
+.v2-mega-bento-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 20px;
+}
+
+.v2-mega-bento-title {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.16;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+}
+
+.v2-mega-bento-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.v2-mega-bento-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(14, 14, 20, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.67rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 140ms ease;
+}
+
+.v2-mega-bento-chip:hover,
+.v2-mega-bento-chip.active {
+  background: rgba(220, 38, 38, 0.88);
+  border-color: rgba(255, 130, 130, 0.75);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.v2-mega-bento-chip-count {
+  font-family: var(--font-mono);
+  font-size: 0.61rem;
+  opacity: 0.76;
+}
+
+@media (max-width: 900px) {
+  .v2-mega-menu.v2-unified-mega {
+    width: min(680px, calc(100vw - 32px));
+    padding: 14px;
+  }
+  .v2-mega-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .v2-mega-bento-card {
+    min-height: 142px;
+  }
+}
