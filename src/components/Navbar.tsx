@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
+  ArrowUpRight,
   CalendarCheck,
   Camera,
   ChevronDown,
+  ChevronRight,
   Compass,
   Dna,
   Heart,
@@ -83,9 +85,32 @@ export const Navbar: React.FC<NavbarProps> = ({
     ? `${currentUser.firstName[0] ?? ''}${currentUser.lastName[0] ?? ''}`.toUpperCase() || 'CE'
     : '';
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [expandedMacroId, setExpandedMacroId] = useState<MacroCategoryId | null>(null);
   const [shopMenuOpen, setShopMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const shopMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) {
+      setExpandedMacroId(null);
+      return;
+    }
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
+
+  const bentoImageById = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const item of content.bento.items) {
+      if (item.id && item.image) {
+        map[item.id] = item.image;
+      }
+    }
+    return map;
+  }, [content.bento.items]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -537,19 +562,53 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               className="icon-btn mobile-menu-btn v2-mobile-btn"
               onClick={() => setMobileOpen((prev) => !prev)}
+              aria-expanded={mobileOpen}
+              aria-controls="v2-mobile-nav-drawer"
               aria-label={mobileOpen ? 'Chiudi menu' : 'Apri menu'}
             >
               {mobileOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Clean Mobile Navigation Drawer */}
-        <div className={`mobile-drawer v2-mobile-drawer ${mobileOpen ? 'open' : ''}`}>
-          <div className="v2-mobile-drawer-top">
-            <span className="v2-mobile-section-label" style={{ marginBottom: 0 }}>
-              {lang === 'it' ? 'Da dove iniziare' : 'Start Here'}
-            </span>
+      {/* Smooth Slide-In Mobile Navigation Drawer + Backdrop */}
+      <div
+        className={`v2-mobile-backdrop ${mobileOpen ? 'open' : ''}`}
+        onClick={() => setMobileOpen(false)}
+        aria-hidden={!mobileOpen}
+      />
+      <aside
+        id="v2-mobile-nav-drawer"
+        className={`v2-mobile-sheet ${mobileOpen ? 'open' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={lang === 'it' ? 'Menu di navigazione' : 'Navigation menu'}
+        aria-hidden={!mobileOpen}
+      >
+        {/* Sticky Drawer Header */}
+        <div className="v2-ms-header">
+          <a
+            href="#/"
+            className="v2-ms-brand"
+            onClick={(e) => {
+              e.preventDefault();
+              setMobileOpen(false);
+              onGoHome();
+            }}
+          >
+            <img
+              src={content.brand.logoImage}
+              alt="Castro's Exotics"
+              className="v2-ms-logo"
+            />
+            <div className="v2-ms-brand-text">
+              <span className="v2-ms-brand-title">{content.brand.name}</span>
+              <span className="v2-ms-brand-sub">{content.brand.wordmarkSubtitle}</span>
+            </div>
+          </a>
+
+          <div className="v2-ms-header-actions">
             <div className="lang-switch v2-lang-switch" role="group" aria-label="Language selector mobile">
               <button
                 type="button"
@@ -566,164 +625,361 @@ export const Navbar: React.FC<NavbarProps> = ({
                 EN
               </button>
             </div>
-          </div>
-
-          <div className="v2-mobile-guided-grid">
             <button
               type="button"
-              className="v2-mobile-guided-btn"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenAccount('orders');
-              }}
+              className="icon-btn v2-ms-close-btn"
+              onClick={() => setMobileOpen(false)}
+              aria-label={lang === 'it' ? 'Chiudi menu' : 'Close menu'}
             >
-              <User size={15} color={currentUser ? '#10b981' : 'var(--crimson-bright)'} />
-              <span>{currentUser ? `Ciao, ${currentUser.firstName}` : 'Account & Ordini'}</span>
+              <X size={18} />
             </button>
-            <button
-              type="button"
-              className="v2-mobile-guided-btn"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenWishlist();
-              }}
-            >
-              <Heart size={15} color="var(--crimson-bright)" fill={wishlistCount > 0 ? 'currentColor' : 'none'} />
-              <span>Preferiti ({wishlistCount})</span>
-            </button>
-            <button type="button" className="v2-mobile-guided-btn emerald" onClick={triggerBeginners}>
-              <ShieldCheck size={15} />
-              <span>{lang === 'it' ? 'Per Iniziare' : 'Beginners'}</span>
-            </button>
-            <button type="button" className="v2-mobile-guided-btn" onClick={triggerShippable}>
-              <Truck size={15} color="#10b981" />
-              <span>{lang === 'it' ? 'Spedibili 24/48h' : '24/48h Ship'}</span>
-            </button>
-          </div>
-
-          <div className="v2-mobile-section-label" style={{ marginTop: '14px' }}>
-            {lang === 'it' ? 'Macro-categorie & Sottocategorie' : 'Categories & Subcategories'}
-          </div>
-          <div className="v2-mobile-hierarchy-list">
-            {content.macroCategories.map((macro) => {
-              const subs = content.categories.filter((c) => c.id !== 'all' && c.macroId === macro.id);
-              return (
-                <div key={macro.id} className="v2-mobile-macro-group">
-                  <button
-                    type="button"
-                    className={`v2-mobile-cat-btn ${activeMacro === macro.id ? 'active' : ''}`}
-                    onClick={() => jumpToMacro(macro.id)}
-                  >
-                    <span>{lang === 'it' ? macro.label : macro.labelEn}</span>
-                    <span className="v2-quick-count">{macroCounts[macro.id] ?? 0}</span>
-                  </button>
-                  {subs.length > 0 && (
-                    <div className="v2-mobile-sub-pills">
-                      {subs.map((sub) => {
-                        const subId = sub.id as SubcategoryId;
-                        return (
-                          <button
-                            key={subId}
-                            type="button"
-                            className={`v2-mega-sub-pill ${activeSubcategory === subId ? 'active' : ''}`}
-                            onClick={() => jumpToSubcategory(macro.id, subId)}
-                          >
-                            <span>{lang === 'it' ? sub.label : sub.labelEn}</span>
-                            <span className="v2-mega-sub-pill-count">{subCounts[subId] ?? 0}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="v2-mobile-section-label" style={{ marginTop: '16px' }}>
-            {lang === 'it' ? 'Allevamento & Informazioni' : 'Breeding & Info'}
-          </div>
-          <div className="mobile-nav-list">
-            <a
-              href="#riproduttori"
-              className="nav-link"
-              onClick={(e) => {
-                e.preventDefault();
-                jumpToSection('riproduttori');
-              }}
-            >
-              <Dna size={14} style={{ marginRight: '8px', verticalAlign: '-2px' }} />
-              Riproduttori &amp; Coppie {content.breedersShowcase.currentYear}
-            </a>
-            <a
-              href="#galleria"
-              className="nav-link"
-              onClick={(e) => {
-                e.preventDefault();
-                jumpToSection('galleria');
-              }}
-            >
-              <Camera size={14} style={{ marginRight: '8px', verticalAlign: '-2px' }} />
-              Galleria Allevamento &amp; Fiere
-            </a>
-            <a
-              href="#spedizioni"
-              className="nav-link"
-              onClick={(e) => {
-                e.preventDefault();
-                jumpToSection('spedizioni');
-              }}
-            >
-              <Truck size={14} style={{ marginRight: '8px', verticalAlign: '-2px' }} />
-              Spedizioni, Meteo Live &amp; Garanzia
-            </a>
-            <a
-              href="#fiere"
-              className="nav-link"
-              onClick={(e) => {
-                e.preventDefault();
-                jumpToSection('fiere');
-              }}
-            >
-              <CalendarCheck size={14} style={{ marginRight: '8px', verticalAlign: '-2px' }} />
-              Fiere 2026 &amp; Verona Reptiles
-            </a>
-            <a
-              href="#chi-siamo"
-              className="nav-link"
-              onClick={(e) => {
-                e.preventDefault();
-                jumpToSection('chi-siamo');
-              }}
-            >
-              <Sparkles size={14} style={{ marginRight: '8px', verticalAlign: '-2px' }} />
-              Chi Siamo &amp; Supporto a Vita
-            </a>
-            <a
-              href={content.brand.socials.youtube}
-              target="_blank"
-              rel="noreferrer"
-              className="nav-link v2-mobile-yt-link"
-            >
-              <span className="v2-mobile-yt-dot">
-                <Youtube size={13} />
-              </span>
-              Canale YouTube (@castrosexotics)
-            </a>
-          </div>
-
-          <div style={{ marginTop: '16px' }}>
-            <a
-              href={`https://wa.me/${content.brand.whatsappDigits}`}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-primary btn-sm btn-full v2-btn-rounded"
-            >
-              <MessageCircle size={15} /> Chiedi Consiglio su WhatsApp
-            </a>
           </div>
         </div>
-      </header>
+
+        {/* Scrollable Drawer Body */}
+        <div className="v2-ms-body">
+          {/* Quick Search Bar */}
+          <button
+            type="button"
+            className="v2-ms-search-bar"
+            onClick={() => {
+              setMobileOpen(false);
+              onOpenSearch();
+            }}
+          >
+            <Search size={16} />
+            <span>{lang === 'it' ? 'Cerca specie, gechi, substrati o kit...' : 'Search species, geckos, kits...'}</span>
+            <ChevronRight size={15} className="v2-ms-search-arrow" />
+          </button>
+
+          {/* SECTION 1: Miniaturized Macro-Category Bento Cards */}
+          <section className="v2-ms-section" aria-label={lang === 'it' ? 'Macro-categorie' : 'Categories'}>
+            <div className="v2-ms-section-head">
+              <span className="v2-mobile-section-label" style={{ marginBottom: 0 }}>
+                {lang === 'it' ? 'Esplora Categorie' : 'Explore Categories'}
+              </span>
+              <button
+                type="button"
+                className="v2-ms-all-link"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onQuickAllCatalog();
+                }}
+              >
+                <span>{lang === 'it' ? `Tutto (${content.products.length})` : `All (${content.products.length})`}</span>
+                <ArrowRight size={12} />
+              </button>
+            </div>
+
+            <div className="v2-drawer-macro-grid">
+              {content.macroCategories.map((macro) => {
+                const subs = content.categories.filter((c) => c.id !== 'all' && c.macroId === macro.id);
+                const count = macroCounts[macro.id] ?? 0;
+                const isActive = activeMacro === macro.id;
+                const isExpanded = expandedMacroId === macro.id;
+                const cardImage = bentoImageById[macro.id] || macro.image || content.brand.logoImage;
+                const label = lang === 'it' ? macro.label : macro.labelEn;
+
+                return (
+                  <div
+                    key={macro.id}
+                    role="button"
+                    tabIndex={0}
+                    className={`v2-drawer-macro-card ${isActive ? 'is-active' : ''} ${isExpanded ? 'is-expanded' : ''}`}
+                    onClick={() => jumpToMacro(macro.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        jumpToMacro(macro.id);
+                      }
+                    }}
+                  >
+                    <img
+                      src={cardImage}
+                      alt={label}
+                      className="v2-drawer-macro-img"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="v2-drawer-macro-scrim" />
+
+                    <div className="v2-drawer-macro-top">
+                      <span className={`v2-drawer-macro-badge font-mono ${count === 0 ? 'is-incoming' : ''}`}>
+                        {count > 0 ? (
+                          <>
+                            <span className="v2-bento-live-dot" aria-hidden="true" />
+                            <span>{count}</span>
+                          </>
+                        ) : (
+                          <Sparkles size={10} />
+                        )}
+                      </span>
+
+                      {subs.length > 0 && (
+                        <button
+                          type="button"
+                          className={`v2-drawer-macro-subtoggle ${isExpanded ? 'open' : ''}`}
+                          aria-expanded={isExpanded}
+                          aria-label={
+                            lang === 'it'
+                              ? `Sottocategorie di ${label}`
+                              : `Subcategories of ${label}`
+                          }
+                          title={lang === 'it' ? 'Mostra sottocategorie' : 'Show subcategories'}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setExpandedMacroId((cur) => (cur === macro.id ? null : macro.id));
+                          }}
+                        >
+                          <ChevronDown size={13} />
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="v2-drawer-macro-bottom">
+                      <span className="v2-drawer-macro-title">{label}</span>
+                      <span className="v2-drawer-macro-arrow" aria-hidden="true">
+                        <ArrowUpRight size={13} />
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Smooth Expandable Subcategory Panel */}
+            {expandedMacroId && (() => {
+              const selectedMacro = content.macroCategories.find((m) => m.id === expandedMacroId);
+              const subs = content.categories.filter((c) => c.id !== 'all' && c.macroId === expandedMacroId);
+              if (!selectedMacro || subs.length === 0) return null;
+              return (
+                <div className="v2-drawer-sub-panel" role="region" aria-label={selectedMacro.label}>
+                  <div className="v2-drawer-sub-panel-head">
+                    <span className="v2-drawer-sub-panel-title">
+                      {lang === 'it' ? selectedMacro.label : selectedMacro.labelEn}
+                    </span>
+                    <button
+                      type="button"
+                      className="v2-drawer-sub-panel-all"
+                      onClick={() => jumpToMacro(selectedMacro.id)}
+                    >
+                      {lang === 'it' ? 'Apri sezione' : 'Open all'} <ArrowRight size={11} />
+                    </button>
+                  </div>
+                  <div className="v2-drawer-sub-chips">
+                    {subs.map((sub) => {
+                      const subId = sub.id as SubcategoryId;
+                      const isSubActive = activeSubcategory === subId;
+                      return (
+                        <button
+                          key={subId}
+                          type="button"
+                          className={`v2-drawer-sub-chip ${isSubActive ? 'active' : ''}`}
+                          onClick={() => jumpToSubcategory(selectedMacro.id, subId)}
+                        >
+                          <span>{lang === 'it' ? sub.label : sub.labelEn}</span>
+                          <span className="v2-drawer-sub-chip-count">{subCounts[subId] ?? 0}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Quick Guided Filters */}
+            <div className="v2-ms-quick-row">
+              <button type="button" className="v2-ms-quick-pill emerald" onClick={triggerBeginners}>
+                <ShieldCheck size={14} />
+                <span>{lang === 'it' ? `Per Iniziare (${beginnerCount})` : `Beginners (${beginnerCount})`}</span>
+              </button>
+              <button type="button" className="v2-ms-quick-pill" onClick={triggerShippable}>
+                <Truck size={14} color="#10b981" />
+                <span>{lang === 'it' ? `Spedibili (${shippableCount})` : `Shippable (${shippableCount})`}</span>
+              </button>
+            </div>
+          </section>
+
+          <div className="v2-ms-divider" />
+
+          {/* SECTION 2: Secondary Navigation (Breeding, Fairs, Info) */}
+          <section className="v2-ms-section" aria-label={lang === 'it' ? 'Allevamento e Informazioni' : 'Breeding and Info'}>
+            <div className="v2-mobile-section-label">
+              {lang === 'it' ? 'Allevamento & Informazioni' : 'Breeding & Info'}
+            </div>
+            <div className="v2-ms-nav-list">
+              <a
+                href="#riproduttori"
+                className={`v2-ms-nav-item ${activeSection === 'riproduttori' ? 'active' : ''}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  jumpToSection('riproduttori');
+                }}
+              >
+                <span className="v2-ms-nav-icon crimson">
+                  <Dna size={15} />
+                </span>
+                <span className="v2-ms-nav-text">
+                  <strong>{lang === 'it' ? `Riproduttori & Coppie ${content.breedersShowcase.currentYear}` : `${content.breedersShowcase.currentYear} Breeders & Pairs`}</strong>
+                  <small>{lang === 'it' ? 'Progetti genetici e linee selezionate' : 'Genetic projects & selected bloodlines'}</small>
+                </span>
+                <ChevronRight size={15} className="v2-ms-nav-chevron" />
+              </a>
+
+              <a
+                href="#galleria"
+                className={`v2-ms-nav-item ${activeSection === 'galleria' ? 'active' : ''}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  jumpToSection('galleria');
+                }}
+              >
+                <span className="v2-ms-nav-icon gold">
+                  <Camera size={15} />
+                </span>
+                <span className="v2-ms-nav-text">
+                  <strong>{lang === 'it' ? 'Galleria Allevamento & Fiere' : 'Breeding & Expo Gallery'}</strong>
+                  <small>{lang === 'it' ? 'Terrari bioattivi e scatti reali' : 'Bioactive setups & real shots'}</small>
+                </span>
+                <ChevronRight size={15} className="v2-ms-nav-chevron" />
+              </a>
+
+              <a
+                href="#spedizioni"
+                className={`v2-ms-nav-item ${activeSection === 'spedizioni' ? 'active' : ''}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  jumpToSection('spedizioni');
+                }}
+              >
+                <span className="v2-ms-nav-icon emerald">
+                  <Truck size={15} />
+                </span>
+                <span className="v2-ms-nav-text">
+                  <strong>{lang === 'it' ? 'Spedizioni, Meteo & Garanzia LAG' : 'Shipping, Weather & LAG'}</strong>
+                  <small>{lang === 'it' ? 'Corriere termico 24/48h · Gratis da €100' : 'Thermal 24/48h courier · Free over €100'}</small>
+                </span>
+                <ChevronRight size={15} className="v2-ms-nav-chevron" />
+              </a>
+
+              <a
+                href="#fiere"
+                className={`v2-ms-nav-item ${activeSection === 'fiere' ? 'active' : ''}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  jumpToSection('fiere');
+                }}
+              >
+                <span className="v2-ms-nav-icon crimson">
+                  <CalendarCheck size={15} />
+                </span>
+                <span className="v2-ms-nav-text">
+                  <strong>{lang === 'it' ? 'Fiere 2026 & Verona Reptiles' : '2026 Expos & Verona Reptiles'}</strong>
+                  <small>{lang === 'it' ? 'Prenota il ritiro allo stand' : 'Book your booth pickup'}</small>
+                </span>
+                <ChevronRight size={15} className="v2-ms-nav-chevron" />
+              </a>
+
+              <a
+                href="#chi-siamo"
+                className={`v2-ms-nav-item ${activeSection === 'chi-siamo' ? 'active' : ''}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  jumpToSection('chi-siamo');
+                }}
+              >
+                <span className="v2-ms-nav-icon neutral">
+                  <Sparkles size={15} />
+                </span>
+                <span className="v2-ms-nav-text">
+                  <strong>{lang === 'it' ? 'Chi Siamo & Supporto a Vita' : 'About Us & Lifetime Support'}</strong>
+                  <small>{lang === 'it' ? 'Dal 2014 a Rimini · 4.9 ★ Google' : 'Est. 2014 in Rimini · 4.9 ★ Google'}</small>
+                </span>
+                <ChevronRight size={15} className="v2-ms-nav-chevron" />
+              </a>
+
+              <a
+                href={content.brand.socials.youtube}
+                target="_blank"
+                rel="noreferrer"
+                className="v2-ms-nav-item"
+              >
+                <span className="v2-ms-nav-icon yt">
+                  <Youtube size={15} />
+                </span>
+                <span className="v2-ms-nav-text">
+                  <strong>Canale YouTube</strong>
+                  <small>@castrosexotics · Guide &amp; schede</small>
+                </span>
+                <ArrowUpRight size={15} className="v2-ms-nav-chevron" />
+              </a>
+            </div>
+          </section>
+
+          <div className="v2-ms-divider" />
+
+          {/* SECTION 3: Personal Area (Account & Wishlist) */}
+          <section className="v2-ms-section" aria-label={lang === 'it' ? 'Area Personale' : 'Personal Area'}>
+            <div className="v2-ms-utility-grid">
+              <button
+                type="button"
+                className="v2-ms-utility-btn"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenAccount('orders');
+                }}
+              >
+                <User size={16} color={currentUser ? '#10b981' : 'var(--crimson-bright)'} />
+                <span>{currentUser ? `Ciao, ${currentUser.firstName}` : lang === 'it' ? 'Account & Ordini' : 'Account & Orders'}</span>
+              </button>
+              <button
+                type="button"
+                className="v2-ms-utility-btn"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenWishlist();
+                }}
+              >
+                <Heart size={16} color="var(--crimson-bright)" fill={wishlistCount > 0 ? 'currentColor' : 'none'} />
+                <span>{lang === 'it' ? 'Preferiti' : 'Favorites'}</span>
+                {wishlistCount > 0 && <span className="v2-ms-mini-badge">{wishlistCount}</span>}
+              </button>
+            </div>
+          </section>
+        </div>
+
+        {/* Sticky Thumb-Friendly Drawer Footer (Cart Request + WhatsApp) */}
+        <div className="v2-ms-footer">
+          <button
+            type="button"
+            className="v2-ms-cart-cta"
+            onClick={() => {
+              setMobileOpen(false);
+              onOpenCart();
+            }}
+          >
+            <ShoppingBag size={16} />
+            <span className="v2-ms-cart-cta-label">
+              {cartCount > 0
+                ? `${lang === 'it' ? 'Richiesta' : 'Request'} · €${cartSubtotal.toFixed(0)}`
+                : lang === 'it'
+                  ? 'Carrello'
+                  : 'Cart'}
+            </span>
+            <span className="v2-ms-cart-cta-count">{cartCount}</span>
+          </button>
+
+          <a
+            href={`https://wa.me/${content.brand.whatsappDigits}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-primary btn-sm v2-btn-rounded v2-ms-wa-cta"
+          >
+            <MessageCircle size={16} />
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </aside>
     </>
   );
 };
