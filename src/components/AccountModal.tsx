@@ -552,7 +552,15 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                           <div className="v2-order-items">
                             {order.items.map((item, iIdx) => (
                               <div key={`${order.id}-${iIdx}`} className="v2-order-item-row">
-                                <img src={item.image} alt={item.name} className="v2-order-thumb" />
+                                <img
+                                  src={item.image}
+                                  alt={item.name}
+                                  width={48}
+                                  height={48}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="v2-order-thumb"
+                                />
                                 <div style={{ flex: 1, minWidth: 0 }}>
                                   <div className="v2-order-item-name">
                                     {item.quantity}× {item.name}
@@ -774,6 +782,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                           <img
                             src={p.image}
                             alt={p.name}
+                            width={68}
+                            height={68}
+                            loading="lazy"
+                            decoding="async"
                             className="v2-wish-thumb"
                             onClick={() => {
                               onClose();

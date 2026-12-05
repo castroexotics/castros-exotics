@@ -65,6 +65,8 @@ export const Footer: React.FC<FooterProps> = ({
                 <img
                   src={brand.logoImage}
                   alt={brand.name}
+                  width={56}
+                  height={56}
                   loading="lazy"
                   decoding="async"
                   style={{ width: '56px', height: '56px', objectFit: 'contain' }}

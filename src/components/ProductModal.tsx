@@ -294,6 +294,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   src={allPhotos[activePhotoIdx] || product.image}
                   alt={`${product.name}${allPhotos.length > 1 ? ` (${activePhotoIdx + 1}/${allPhotos.length})` : ''}`}
                   className="v2-modal-img-contain"
+                  decoding="async"
                 />
 
                 <div className="product-badges">
@@ -687,6 +688,10 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                       <img
                         src={item.image}
                         alt={item.name}
+                        width={54}
+                        height={54}
+                        loading="lazy"
+                        decoding="async"
                         className="v2-pairing-thumb"
                         onClick={() => onSelectProduct(item)}
                       />
@@ -884,7 +889,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                     resetZoomPan();
                   }}
                 >
-                  <img src={src} alt={`${product.name} foto ${idx + 1}`} />
+                  <img src={src} alt={`${product.name} foto ${idx + 1}`} loading="lazy" decoding="async" />
                 </button>
               ))}
             </div>

@@ -24,6 +24,7 @@ import {
 import { useSiteContent } from '../context/SiteContentContext';
 import { EditableText } from './EditableHelpers';
 import { PriceDisplay } from './PriceDisplay';
+import { ProgressiveImage } from './ProgressiveImage';
 import { getPrestigeTier } from '../utils/prestigeTier';
 
 export type DeliveryFilter = 'all' | 'shippable' | 'fair' | 'beginner' | 'featured' | 'wishlist';
@@ -369,7 +370,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
                   )}
 
                   <div className="product-media v2-product-media" onClick={() => onOpenProduct(product)}>
-                    <img src={product.image} alt={product.name} loading="lazy" />
+                    <ProgressiveImage src={product.image} alt={product.name} />
                     <div className="v2-media-top-scrim" />
 
                     {product.badges[0] && (

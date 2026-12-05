@@ -690,7 +690,15 @@ export const SpiderChatbot: React.FC<SpiderChatbotProps> = ({ onOpenProduct }) =
                             handleMinimize();
                           }}
                         >
-                          <img src={prod.image} alt={prod.name} className="v2-spider-prod-thumb" />
+                          <img
+                            src={prod.image}
+                            alt={prod.name}
+                            width={44}
+                            height={44}
+                            loading="lazy"
+                            decoding="async"
+                            className="v2-spider-prod-thumb"
+                          />
                           <span className="v2-spider-prod-meta">
                             <strong>{prod.name}</strong>
                             <small>

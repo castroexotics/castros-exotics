@@ -4,6 +4,7 @@ import type { Product } from '../data/catalog';
 import { useSiteContent } from '../context/SiteContentContext';
 import { EditableImageButton, EditableText } from './EditableHelpers';
 import { PriceDisplay } from './PriceDisplay';
+import { ProgressiveImage } from './ProgressiveImage';
 import { getPrestigeTier } from '../utils/prestigeTier';
 
 interface SubstratesBannerProps {
@@ -41,7 +42,7 @@ export const SubstratesBanner: React.FC<SubstratesBannerProps> = ({
 
         <div className="substrates-grid">
           <div className="substrates-visual">
-            <img src={substratesBanner.visualImage} alt={substratesBanner.visualAlt} loading="lazy" />
+            <ProgressiveImage src={substratesBanner.visualImage} alt={substratesBanner.visualAlt} />
             <div className="substrates-visual-scrim" />
             <EditableImageButton
               path="substratesBanner.visualImage"
@@ -68,8 +69,11 @@ export const SubstratesBanner: React.FC<SubstratesBannerProps> = ({
                   <img
                     src={item.image}
                     alt={item.name}
+                    width={64}
+                    height={64}
                     className="mini-sub-thumb v2-mini-sub-thumb"
                     loading="lazy"
+                    decoding="async"
                     style={{ cursor: 'pointer' }}
                     onClick={() => onOpenProduct(item)}
                   />

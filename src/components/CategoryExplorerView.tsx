@@ -9,6 +9,7 @@ import {
 import { useSiteContent } from '../context/SiteContentContext';
 import { BreadcrumbBar, type BreadcrumbItem } from './BreadcrumbBar';
 import { CatalogSection, type DeliveryFilter } from './CatalogSection';
+import { ProgressiveImage } from './ProgressiveImage';
 
 interface CategoryExplorerViewProps {
   lang: 'it' | 'en';
@@ -126,6 +127,9 @@ export const CategoryExplorerView: React.FC<CategoryExplorerViewProps> = ({
             src={activeSubcategory?.image || macro.image}
             alt={activeSubcategory ? subLabel : macroLabel}
             className="v2-explorer-hero-bg"
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
           />
           <div className="v2-explorer-hero-scrim" />
           <div className="v2-explorer-hero-content">
@@ -205,11 +209,10 @@ export const CategoryExplorerView: React.FC<CategoryExplorerViewProps> = ({
                       }
                     }}
                   >
-                    <img
+                    <ProgressiveImage
                       src={sub.image || macro.image}
                       alt={label}
                       className="bento-card-img"
-                      loading="lazy"
                     />
                     <div className="bento-card-scrim" />
                     <span className="v2-bento-count-badge font-mono">{count} disp.</span>

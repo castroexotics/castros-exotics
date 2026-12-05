@@ -41,7 +41,15 @@ export const Hero: React.FC<HeroProps> = ({ lang, onExploreCatalog }) => {
   return (
     <section id="top" className="hero v2-hero v2-hero-minimal">
       <div className="hero-bg">
-        <img src={hero.backgroundImage} alt={hero.backgroundAlt} />
+        <img
+          src={hero.backgroundImage}
+          alt={hero.backgroundAlt}
+          width={1600}
+          height={900}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+        />
         <div className="hero-overlay v2-hero-minimal-overlay" />
       </div>
 

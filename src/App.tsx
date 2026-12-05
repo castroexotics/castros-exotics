@@ -13,31 +13,58 @@ import { AccountProvider } from './context/AccountContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { CategoryBento } from './components/CategoryBento';
-import { CategoryExplorerView } from './components/CategoryExplorerView';
-import { CatalogSection, type DeliveryFilter } from './components/CatalogSection';
+import type { DeliveryFilter } from './components/CatalogSection';
 import { AboutSection } from './components/AboutSection';
 import { BreadcrumbBar } from './components/BreadcrumbBar';
 import { SubstratesBanner } from './components/SubstratesBanner';
-import { BreedersShowcaseSection } from './components/BreedersShowcaseSection';
-import { GallerySection } from './components/GallerySection';
 import { ShippingLagSection } from './components/ShippingLagSection';
 import { BreedersAndFairs } from './components/BreedersAndFairs';
-import { ProductModal } from './components/ProductModal';
-import { CartDrawer, CartItem } from './components/CartDrawer';
-import { WishlistDrawer } from './components/WishlistDrawer';
-import { AccountModal, type AccountTab } from './components/AccountModal';
-import { SearchModal } from './components/SearchModal';
+import type { CartItem } from './components/CartDrawer';
+import type { AccountTab } from './components/AccountModal';
 import { Footer } from './components/Footer';
 import { QuickFloatingBar } from './components/QuickFloatingBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { SpiderChatbot } from './components/SpiderChatbot';
 import { MaintenanceScreen } from './components/MaintenanceScreen';
 import { NotFoundView } from './components/NotFoundView';
-import { LegalModal, type LegalTab } from './components/LegalModal';
+import type { LegalTab } from './components/LegalModal';
 import { CookieBanner } from './components/CookieBanner';
+import { ProductGridSkeleton, SectionSkeleton } from './components/ProgressiveImage';
 
-// Lazy-loaded Owner Studio chunk: NEVER downloaded by normal visitors unless unlocked or login triggered!
+// Lazy-loaded heavy below-the-fold sections, route views & on-demand modals/drawers for faster FCP/LCP/TBT
 const DevEditorStudio = lazy(() => import('./components/dev/DevEditorStudio'));
+const CategoryExplorerView = lazy(() =>
+  import('./components/CategoryExplorerView').then((m) => ({ default: m.CategoryExplorerView })),
+);
+const CatalogSection = lazy(() =>
+  import('./components/CatalogSection').then((m) => ({ default: m.CatalogSection })),
+);
+const BreedersShowcaseSection = lazy(() =>
+  import('./components/BreedersShowcaseSection').then((m) => ({ default: m.BreedersShowcaseSection })),
+);
+const GallerySection = lazy(() =>
+  import('./components/GallerySection').then((m) => ({ default: m.GallerySection })),
+);
+const ProductModal = lazy(() =>
+  import('./components/ProductModal').then((m) => ({ default: m.ProductModal })),
+);
+const CartDrawer = lazy(() =>
+  import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer })),
+);
+const WishlistDrawer = lazy(() =>
+  import('./components/WishlistDrawer').then((m) => ({ default: m.WishlistDrawer })),
+);
+const AccountModal = lazy(() =>
+  import('./components/AccountModal').then((m) => ({ default: m.AccountModal })),
+);
+const SearchModal = lazy(() =>
+  import('./components/SearchModal').then((m) => ({ default: m.SearchModal })),
+);
+const LegalModal = lazy(() =>
+  import('./components/LegalModal').then((m) => ({ default: m.LegalModal })),
+);
+const SpiderChatbot = lazy(() =>
+  import('./components/SpiderChatbot').then((m) => ({ default: m.SpiderChatbot })),
+);
 
 const TRACKED_SECTIONS = ['catalogo', 'chi-siamo', 'substrati', 'riproduttori', 'galleria', 'spedizioni', 'fiere'];
 const VALID_HOME_ANCHORS = new Set([...TRACKED_SECTIONS, 'top', 'recensioni', 'admin', '']);
@@ -449,9 +476,13 @@ function AppShell() {
               onViewAllSubstrates={() => navigateToSubcategory('terraristica', 'substrati')}
             />
 
-            <BreedersShowcaseSection />
+            <Suspense fallback={<SectionSkeleton height={420} label="Caricamento riproduttori..." />}>
+              <BreedersShowcaseSection />
+            </Suspense>
 
-            <GallerySection />
+            <Suspense fallback={<SectionSkeleton height={380} label="Caricamento galleria..." />}>
+              <GallerySection />
+            </Suspense>
 
             <ShippingLagSection />
 
@@ -478,19 +509,21 @@ function AppShell() {
                 ]}
               />
             </div>
-            <CatalogSection
-              products={products}
-              activeCategory={activeCategory}
-              activeMacroFilter={activeMacroFilter}
-              deliveryFilter={deliveryFilter}
-              wishlistIds={wishlistIds}
-              onChangeCategory={setActiveCategory}
-              onChangeMacroFilter={setActiveMacroFilter}
-              onChangeDeliveryFilter={setDeliveryFilter}
-              onOpenProduct={(p) => setSelectedProductId(p.id)}
-              onQuickAdd={(p) => handleAddToCart(p)}
-              onToggleWishlist={handleToggleWishlist}
-            />
+            <Suspense fallback={<ProductGridSkeleton count={6} />}>
+              <CatalogSection
+                products={products}
+                activeCategory={activeCategory}
+                activeMacroFilter={activeMacroFilter}
+                deliveryFilter={deliveryFilter}
+                wishlistIds={wishlistIds}
+                onChangeCategory={setActiveCategory}
+                onChangeMacroFilter={setActiveMacroFilter}
+                onChangeDeliveryFilter={setDeliveryFilter}
+                onOpenProduct={(p) => setSelectedProductId(p.id)}
+                onQuickAdd={(p) => handleAddToCart(p)}
+                onToggleWishlist={handleToggleWishlist}
+              />
+            </Suspense>
           </div>
         ) : route.kind === 'not-found' ? (
           <NotFoundView
@@ -499,21 +532,23 @@ function AppShell() {
             onExploreCatalog={() => navigateToHome('catalogo')}
           />
         ) : (
-          <CategoryExplorerView
-            lang={lang}
-            macroId={route.macroId}
-            subcategoryId={route.kind === 'subcategory' ? route.subcategoryId : null}
-            products={products}
-            deliveryFilter={deliveryFilter}
-            wishlistIds={wishlistIds}
-            onGoHome={() => navigateToHome()}
-            onSelectMacro={navigateToMacro}
-            onSelectSubcategory={navigateToSubcategory}
-            onChangeDeliveryFilter={setDeliveryFilter}
-            onOpenProduct={(p) => setSelectedProductId(p.id)}
-            onQuickAdd={(p) => handleAddToCart(p)}
-            onToggleWishlist={handleToggleWishlist}
-          />
+          <Suspense fallback={<ProductGridSkeleton count={6} label="Caricamento categoria..." />}>
+            <CategoryExplorerView
+              lang={lang}
+              macroId={route.macroId}
+              subcategoryId={route.kind === 'subcategory' ? route.subcategoryId : null}
+              products={products}
+              deliveryFilter={deliveryFilter}
+              wishlistIds={wishlistIds}
+              onGoHome={() => navigateToHome()}
+              onSelectMacro={navigateToMacro}
+              onSelectSubcategory={navigateToSubcategory}
+              onChangeDeliveryFilter={setDeliveryFilter}
+              onOpenProduct={(p) => setSelectedProductId(p.id)}
+              onQuickAdd={(p) => handleAddToCart(p)}
+              onToggleWishlist={handleToggleWishlist}
+            />
+          </Suspense>
         )}
       </main>
 
@@ -524,12 +559,16 @@ function AppShell() {
         onOpenCookieSettings={() => setCookieBannerVisible(true)}
       />
 
-      <LegalModal
-        open={legalModal.open}
-        tab={legalModal.tab}
-        onChangeTab={(tab) => setLegalModal({ open: true, tab })}
-        onClose={() => setLegalModal((prev) => ({ ...prev, open: false }))}
-      />
+      {legalModal.open && (
+        <Suspense fallback={null}>
+          <LegalModal
+            open={legalModal.open}
+            tab={legalModal.tab}
+            onChangeTab={(tab) => setLegalModal({ open: true, tab })}
+            onClose={() => setLegalModal((prev) => ({ ...prev, open: false }))}
+          />
+        </Suspense>
+      )}
 
       <CookieBanner
         visible={cookieBannerVisible}
@@ -539,7 +578,9 @@ function AppShell() {
 
       <QuickFloatingBar />
 
-      <SpiderChatbot onOpenProduct={(p) => setSelectedProductId(p.id)} />
+      <Suspense fallback={null}>
+        <SpiderChatbot onOpenProduct={(p) => setSelectedProductId(p.id)} />
+      </Suspense>
 
       <MobileBottomNav
         activeSection={route.kind === 'home' ? activeSection : 'catalogo'}
@@ -548,61 +589,81 @@ function AppShell() {
         onOpenCart={() => setCartOpen(true)}
       />
 
-      <ProductModal
-        product={selectedProduct}
-        allProducts={products}
-        isWishlisted={selectedProduct ? wishlistIds.includes(selectedProduct.id) : false}
-        onClose={() => setSelectedProductId(null)}
-        onAddToCart={handleAddToCart}
-        onSelectProduct={(p) => setSelectedProductId(p.id)}
-        onToggleWishlist={handleToggleWishlist}
-        onNavigateHome={() => navigateToHome()}
-        onNavigateMacro={navigateToMacro}
-        onNavigateSubcategory={navigateToSubcategory}
-      />
+      {selectedProduct && (
+        <Suspense fallback={null}>
+          <ProductModal
+            product={selectedProduct}
+            allProducts={products}
+            isWishlisted={wishlistIds.includes(selectedProduct.id)}
+            onClose={() => setSelectedProductId(null)}
+            onAddToCart={handleAddToCart}
+            onSelectProduct={(p) => setSelectedProductId(p.id)}
+            onToggleWishlist={handleToggleWishlist}
+            onNavigateHome={() => navigateToHome()}
+            onNavigateMacro={navigateToMacro}
+            onNavigateSubcategory={navigateToSubcategory}
+          />
+        </Suspense>
+      )}
 
-      <CartDrawer
-        open={cartOpen}
-        items={cartItems}
-        allProducts={products}
-        preselectedFair={preselectedFair}
-        onClose={() => setCartOpen(false)}
-        onUpdateQty={handleUpdateQty}
-        onRemove={handleRemoveItem}
-        onClearCart={() => setCartItems([])}
-        onQuickAdd={handleAddToCart}
-        onOpenAccount={handleOpenAccount}
-      />
+      {cartOpen && (
+        <Suspense fallback={null}>
+          <CartDrawer
+            open={cartOpen}
+            items={cartItems}
+            allProducts={products}
+            preselectedFair={preselectedFair}
+            onClose={() => setCartOpen(false)}
+            onUpdateQty={handleUpdateQty}
+            onRemove={handleRemoveItem}
+            onClearCart={() => setCartItems([])}
+            onQuickAdd={handleAddToCart}
+            onOpenAccount={handleOpenAccount}
+          />
+        </Suspense>
+      )}
 
-      <WishlistDrawer
-        open={wishlistOpen}
-        products={wishlistProducts}
-        onClose={() => setWishlistOpen(false)}
-        onRemove={handleToggleWishlist}
-        onAddToCart={(p) => handleAddToCart(p)}
-        onOpenProduct={(p) => setSelectedProductId(p.id)}
-        onShowInCatalog={() => {
-          navigateToFilteredCatalog('wishlist');
-        }}
-      />
+      {wishlistOpen && (
+        <Suspense fallback={null}>
+          <WishlistDrawer
+            open={wishlistOpen}
+            products={wishlistProducts}
+            onClose={() => setWishlistOpen(false)}
+            onRemove={handleToggleWishlist}
+            onAddToCart={(p) => handleAddToCart(p)}
+            onOpenProduct={(p) => setSelectedProductId(p.id)}
+            onShowInCatalog={() => {
+              navigateToFilteredCatalog('wishlist');
+            }}
+          />
+        </Suspense>
+      )}
 
-      <AccountModal
-        open={accountOpen}
-        initialTab={accountTab}
-        wishlistProducts={wishlistProducts}
-        allProducts={products}
-        onClose={() => setAccountOpen(false)}
-        onAddToCart={(p) => handleAddToCart(p)}
-        onOpenProduct={(p) => setSelectedProductId(p.id)}
-        onToggleWishlist={handleToggleWishlist}
-      />
+      {accountOpen && (
+        <Suspense fallback={null}>
+          <AccountModal
+            open={accountOpen}
+            initialTab={accountTab}
+            wishlistProducts={wishlistProducts}
+            allProducts={products}
+            onClose={() => setAccountOpen(false)}
+            onAddToCart={(p) => handleAddToCart(p)}
+            onOpenProduct={(p) => setSelectedProductId(p.id)}
+            onToggleWishlist={handleToggleWishlist}
+          />
+        </Suspense>
+      )}
 
-      <SearchModal
-        open={searchOpen}
-        products={products}
-        onClose={() => setSearchOpen(false)}
-        onSelectProduct={(p) => setSelectedProductId(p.id)}
-      />
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <SearchModal
+            open={searchOpen}
+            products={products}
+            onClose={() => setSearchOpen(false)}
+            onSelectProduct={(p) => setSelectedProductId(p.id)}
+          />
+        </Suspense>
+      )}
 
       {toastMessage && !cartOpen && (
         <div className="toast v2-toast" role="status" aria-live="polite">

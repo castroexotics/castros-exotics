@@ -4,6 +4,7 @@ import { getProductMacroId, type MacroCategoryId, type SubcategoryId } from '../
 import type { BentoItem } from '../data/siteContent';
 import { useSiteContent } from '../context/SiteContentContext';
 import { EditableImageButton, EditableText } from './EditableHelpers';
+import { ProgressiveImage } from './ProgressiveImage';
 
 interface CategoryBentoProps {
   onSelectMacro: (macroId: MacroCategoryId) => void;
@@ -75,7 +76,7 @@ export const CategoryBento: React.FC<CategoryBentoProps> = ({
                   }
                 }}
               >
-                <img src={item.image} alt={item.title} className="bento-card-img" loading="lazy" />
+                <ProgressiveImage src={item.image} alt={item.title} className="bento-card-img" />
                 <div className="bento-card-scrim" />
                 <span className={`v2-bento-count-badge font-mono ${!isGallery && itemCount === 0 ? 'is-incoming' : ''}`}>
                   {isGallery ? (

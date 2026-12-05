@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { EditableImageButton, EditableText } from './EditableHelpers';
+import { ProgressiveImage } from './ProgressiveImage';
 
 const PILLAR_ICONS = [Dna, Sparkles, ShieldCheck];
 
@@ -39,11 +40,10 @@ export const AboutSection: React.FC = () => {
         <div className="v2-about-hero-grid">
           <div className="v2-about-media-col">
             <div className="v2-about-photo-frame">
-              <img
+              <ProgressiveImage
                 src={heroImage}
                 alt={`${aboutSection.founderName || 'Alessandro Castro'} allo stand Castro's Exotics — Exotics Pet Show Mantova`}
                 className="v2-about-photo"
-                loading="lazy"
               />
               <div className="v2-about-photo-scrim" aria-hidden="true" />
 

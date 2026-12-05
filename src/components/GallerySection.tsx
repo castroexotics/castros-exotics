@@ -13,6 +13,7 @@ import {
 import type { GalleryCategoryId, GalleryPhoto } from '../data/catalog';
 import { useSiteContent } from '../context/SiteContentContext';
 import { EditableText } from './EditableHelpers';
+import { ProgressiveImage } from './ProgressiveImage';
 
 const GALLERY_CATEGORY_LABELS: Record<GalleryCategoryId, string> = {
   allevamento: 'Allevamento',
@@ -189,7 +190,7 @@ export const GallerySection: React.FC = () => {
                 >
                   {hasImg ? (
                     <>
-                      <img src={item.image} alt={item.title} loading="lazy" />
+                      <ProgressiveImage src={item.image} alt={item.title} />
                       <div className="v2-gallery-scrim" />
                       <span className="v2-ped-zoom-hint" aria-hidden="true">
                         <Maximize2 size={13} />

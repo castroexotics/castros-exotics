@@ -13,6 +13,7 @@ import {
 import type { PairingStatus } from '../data/catalog';
 import { useSiteContent } from '../context/SiteContentContext';
 import { EditableText } from './EditableHelpers';
+import { ProgressiveImage } from './ProgressiveImage';
 
 const STATUS_META: Record<PairingStatus, { label: string; tone: string }> = {
   pairing: { label: 'In Accoppiamento', tone: 'amber' },
@@ -177,7 +178,7 @@ export const BreedersShowcaseSection: React.FC = () => {
                       >
                         {sireHasImg ? (
                           <>
-                            <img src={pair.sire.image} alt={`${pair.sire.name} (Maschio)`} loading="lazy" />
+                            <ProgressiveImage src={pair.sire.image} alt={`${pair.sire.name} (Maschio)`} />
                             <span className="v2-ped-zoom-hint" aria-hidden="true">
                               <Maximize2 size={12} />
                             </span>
@@ -251,7 +252,7 @@ export const BreedersShowcaseSection: React.FC = () => {
                       >
                         {dameHasImg ? (
                           <>
-                            <img src={pair.dame.image} alt={`${pair.dame.name} (Femmina)`} loading="lazy" />
+                            <ProgressiveImage src={pair.dame.image} alt={`${pair.dame.name} (Femmina)`} />
                             <span className="v2-ped-zoom-hint" aria-hidden="true">
                               <Maximize2 size={12} />
                             </span>
@@ -379,7 +380,7 @@ export const BreedersShowcaseSection: React.FC = () => {
                     >
                       {hasImg ? (
                         <>
-                          <img src={breeder.image} alt={breeder.name} loading="lazy" />
+                          <ProgressiveImage src={breeder.image} alt={breeder.name} />
                           <span className="v2-ped-zoom-hint" aria-hidden="true">
                             <Maximize2 size={12} />
                           </span>

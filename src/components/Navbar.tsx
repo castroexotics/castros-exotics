@@ -277,7 +277,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
           >
             <div style={{ position: 'relative' }}>
-              <img src={content.brand.logoImage} alt="Castro's Exotics Logo" className="brand-logo-img v2-logo-img" />
+              <img
+                src={content.brand.logoImage}
+                alt="Castro's Exotics Logo"
+                width={52}
+                height={52}
+                decoding="async"
+                className="brand-logo-img v2-logo-img"
+              />
               <EditableImageButton path="brand.logoImage" label="Logo Header" position="top-right" compact />
             </div>
             <div className="brand-wordmark">
@@ -627,6 +634,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <img
               src={content.brand.logoImage}
               alt="Castro's Exotics"
+              width={36}
+              height={36}
+              loading="lazy"
+              decoding="async"
               className="v2-ms-logo"
             />
             <div className="v2-ms-brand-text">
