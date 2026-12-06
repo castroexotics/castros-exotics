@@ -122,7 +122,7 @@ const DashboardTab: React.FC<{ onToast: (msg: string, tone?: ToastTone) => void 
         </button>
         <button type="button" className="dev-kpi-card" onClick={() => setEditorTab('breeding')}>
           <span className="dev-kpi-num">{totalBreedingItems}</span>
-          <span className="dev-kpi-label">Coppie &amp; Foto</span>
+          <span className="dev-kpi-label">DB Ripr. &amp; Coppie</span>
         </button>
         <button type="button" className="dev-kpi-card" onClick={() => setEditorTab('security')}>
           <span
@@ -949,10 +949,10 @@ const STUDIO_NAV_ITEMS: NavItemConfig[] = [
   {
     id: 'breeding',
     group: 'catalog',
-    label: 'Riproduttori & Galleria',
+    label: 'Riproduttori & Genealogie',
     shortLabel: 'Riproduttori',
-    title: 'Riproduttori, Coppie & Galleria',
-    subtitle: 'Gestisci progetti genetici, esemplari riproduttori e scatti di allevamento/fiere.',
+    title: 'Database Riproduttori, Coppie & Genealogie',
+    subtitle: 'Gestisci schede riproduttori, alberi genealogici automatici, coppie stagionali e galleria.',
     icon: Dna,
   },
   {

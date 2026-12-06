@@ -22,6 +22,8 @@ import type {
   ProductVariant,
 } from '../../data/catalog';
 import { useSiteContent } from '../../context/SiteContentContext';
+import { breederToPedigreeAncestor, resolveProductPedigreeFromDb } from '../../utils/genealogy';
+import { BreederSearchSelect } from './BreederSearchSelect';
 
 type PedigreeSlotKey =
   | 'sire'
@@ -387,6 +389,31 @@ export const ProductEditorTab: React.FC = () => {
         [slot]: { ...prevNode, ...patch },
       },
     });
+  };
+
+  const assignBreederToPedigree = (role: 'sire' | 'dame', picked: (typeof content.breedersShowcase.breeders)[number] | null) => {
+    if (!draft) return;
+    const prevPed = draft.pedigree ?? {};
+    if (!picked) {
+      updateDraft({
+        pedigree: {
+          ...prevPed,
+          ...(role === 'sire'
+            ? { sireId: undefined, sire: prevPed.sire ? { ...prevPed.sire, breederId: undefined } : undefined }
+            : { dameId: undefined, dame: prevPed.dame ? { ...prevPed.dame, breederId: undefined } : undefined }),
+        },
+      });
+      return;
+    }
+
+    const basePed: ProductPedigree = {
+      ...prevPed,
+      ...(role === 'sire'
+        ? { sireId: picked.id, sire: breederToPedigreeAncestor(picked) }
+        : { dameId: picked.id, dame: breederToPedigreeAncestor(picked) }),
+    };
+    const resolved = resolveProductPedigreeFromDb(basePed, content.breedersShowcase.breeders);
+    updateDraft({ pedigree: resolved });
   };
 
   // FORM VIEW (Create or Edit Product — Compact Collapsible Sections)
@@ -986,8 +1013,43 @@ export const ProductEditorTab: React.FC = () => {
             </button>
             {openSection === 'pedigree' && (
               <div className="dev-accordion-body">
+                <div className="dev-sub-card">
+                  <div className="dev-card-title">Autocompilazione Rapida dal Database Riproduttori</div>
+                  <div className="dev-hint" style={{ margin: '0 0 8px' }}>
+                    Scegli Padre e Madre dal Database: compila automaticamente genitori, foto e tutti i 4 nonni collegati!
+                  </div>
+                  {!draft.pedigree?.isParthenogenetic && (
+                    <div className="dev-field">
+                      <label className="dev-label" style={{ color: '#93c5fd' }}>
+                        ♂ Padre (Sire) dal Database
+                      </label>
+                      <BreederSearchSelect
+                        breeders={content.breedersShowcase.breeders.filter((b) => b.sex === 'M' || b.sex === 'U')}
+                        selectedId={draft.pedigree?.sireId || draft.pedigree?.sire?.breederId}
+                        accent="sire"
+                        placeholder="Seleziona Padre dal Database Riproduttori..."
+                        emptyLabel="Nessun collegamento DB (compila sotto manualmente)"
+                        onSelect={(picked) => assignBreederToPedigree('sire', picked)}
+                      />
+                    </div>
+                  )}
+                  <div className="dev-field">
+                    <label className="dev-label" style={{ color: '#f9a8d4' }}>
+                      ♀ Madre (Dame) dal Database
+                    </label>
+                    <BreederSearchSelect
+                      breeders={content.breedersShowcase.breeders.filter((b) => b.sex === 'F' || b.sex === 'U')}
+                      selectedId={draft.pedigree?.dameId || draft.pedigree?.dame?.breederId}
+                      accent="dame"
+                      placeholder="Seleziona Madre dal Database Riproduttori..."
+                      emptyLabel="Nessun collegamento DB (compila sotto manualmente)"
+                      onSelect={(picked) => assignBreederToPedigree('dame', picked)}
+                    />
+                  </div>
+                </div>
+
                 <div className="dev-hint" style={{ margin: 0 }}>
-                  Carica le foto di genitori e nonni dal PC. Lascia vuoto il campo immagine per mostrare il segnaposto.
+                  Puoi sempre personalizzare manualmente foto o note dei singoli antenati qui sotto.
                 </div>
                 <div className="dev-grid-2">
                   <div className="dev-field">

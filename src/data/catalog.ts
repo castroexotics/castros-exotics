@@ -65,11 +65,23 @@ export interface CareSpecs {
   habitat: string;
 }
 
+export type BreederSex = 'M' | 'F' | 'U';
+export type BreederStatus = 'active' | 'sold' | 'archive';
+
+export interface ManualParentRef {
+  name: string;
+  morph?: string;
+  year?: string;
+  lineage?: string;
+  image?: string;
+}
+
 export interface PedigreeAncestor {
+  breederId?: string;
   name: string;
   morph: string;
   year?: string;
-  sex?: 'M' | 'F';
+  sex?: BreederSex;
   image?: string;
   notes?: string;
 }
@@ -78,6 +90,8 @@ export interface ProductPedigree {
   code?: string;
   generationNote?: string;
   isParthenogenetic?: boolean;
+  sireId?: string;
+  dameId?: string;
   sire?: PedigreeAncestor;
   dame?: PedigreeAncestor;
   paternalGrandsire?: PedigreeAncestor;
@@ -92,21 +106,29 @@ export interface BreederSpecimen {
   name: string;
   scientificName: string;
   morph: string;
-  sex: 'M' | 'F';
+  sex: BreederSex;
   year: string;
+  birthDate?: string;
+  status?: BreederStatus;
   lineage: string;
   weight?: string;
   notes?: string;
   image: string;
   featured?: boolean;
+  sireId?: string;
+  dameId?: string;
+  sireManual?: ManualParentRef;
+  dameManual?: ManualParentRef;
 }
 
 export interface PairingParentSlot {
+  breederId?: string;
   name: string;
   morph: string;
   year: string;
   lineage: string;
   image: string;
+  notes?: string;
 }
 
 export type PairingStatus = 'pairing' | 'incubating' | 'expected' | 'planned';

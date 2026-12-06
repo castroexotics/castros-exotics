@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
-import { Camera, Dna, GitBranch, ImagePlus, Maximize2, Sparkles, X } from 'lucide-react';
-import type { PedigreeAncestor, Product, ProductPedigree } from '../data/catalog';
+import React, { useMemo, useState } from 'react';
+import { Camera, ChevronRight, Dna, GitBranch, ImagePlus, Maximize2, Sparkles, X } from 'lucide-react';
+import type { BreederSex, PedigreeAncestor, Product, ProductPedigree } from '../data/catalog';
 import { useSiteContent } from '../context/SiteContentContext';
+import { resolveProductPedigreeFromDb } from '../utils/genealogy';
+import { BreederGenealogyModal, type GenealogyModalTarget } from './BreederGenealogyModal';
 
 interface PedigreeTreeProps {
   product: Product;
@@ -20,7 +22,7 @@ interface LightboxData {
   name: string;
   morph: string;
   year?: string;
-  sex?: 'M' | 'F';
+  sex?: BreederSex;
   notes?: string;
   image: string;
 }
@@ -74,13 +76,19 @@ const DEFAULT_ANCESTOR_META: Record<
 };
 
 export const PedigreeTree: React.FC<PedigreeTreeProps> = ({ product }) => {
-  const { isDev, openImagePicker, updateContent } = useSiteContent();
+  const { content, isDev, openImagePicker, updateContent } = useSiteContent();
   const [lightbox, setLightbox] = useState<LightboxData | null>(null);
+  const [modalTarget, setModalTarget] = useState<GenealogyModalTarget | null>(null);
 
-  const pedigree: ProductPedigree = product.pedigree ?? {
-    code: product.slug.toUpperCase().slice(0, 12),
-    generationNote: product.lineage || '3 Generazioni Tracciate · Allevamento CB',
-  };
+  const breeders = content.breedersShowcase.breeders;
+
+  const pedigree: ProductPedigree = useMemo(() => {
+    const base: ProductPedigree = product.pedigree ?? {
+      code: product.slug.toUpperCase().slice(0, 12),
+      generationNote: product.lineage || '3 Generazioni Tracciate · Allevamento CB',
+    };
+    return resolveProductPedigreeFromDb(base, breeders);
+  }, [product, breeders]);
 
   const handleUploadSlotPhoto = (slotKey: AncestorSlotKey, current: PedigreeAncestor | undefined) => {
     const meta = DEFAULT_ANCESTOR_META[slotKey];
@@ -114,49 +122,44 @@ export const PedigreeTree: React.FC<PedigreeTreeProps> = ({ product }) => {
   const renderAncestorCard = (slotKey: AncestorSlotKey, compact = false) => {
     const meta = DEFAULT_ANCESTOR_META[slotKey];
     const node = pedigree[slotKey];
-    const sex = node?.sex ?? meta.sex;
+    const sex: BreederSex = node?.sex ?? meta.sex;
     const name = node?.name || meta.fallbackName;
     const morph = node?.morph || meta.fallbackMorph;
     const image = node?.image?.trim() || '';
     const hasPhoto = Boolean(image);
+    const linkedBreeder = node?.breederId ? breeders.find((b) => b.id === node.breederId) : undefined;
+
+    const handlePrimaryAction = () => {
+      if (linkedBreeder) {
+        setModalTarget({ kind: 'breeder', breederId: linkedBreeder.id });
+      } else if (hasPhoto) {
+        setLightbox({
+          role: meta.role,
+          name,
+          morph,
+          year: node?.year,
+          sex,
+          notes: node?.notes,
+          image,
+        });
+      } else if (isDev) {
+        handleUploadSlotPhoto(slotKey, node);
+      }
+    };
+
+    const sexSymbol = sex === 'F' ? '♀' : sex === 'M' ? '♂' : '?';
 
     return (
       <div className={`v2-ped-node ${compact ? 'is-compact' : ''} is-sex-${sex.toLowerCase()}`}>
         <div
           className={`v2-ped-photo-stage ${hasPhoto ? 'has-photo' : 'is-placeholder'}`}
-          onClick={() => {
-            if (hasPhoto) {
-              setLightbox({
-                role: meta.role,
-                name,
-                morph,
-                year: node?.year,
-                sex,
-                notes: node?.notes,
-                image,
-              });
-            } else if (isDev) {
-              handleUploadSlotPhoto(slotKey, node);
-            }
-          }}
-          role={hasPhoto || isDev ? 'button' : undefined}
-          tabIndex={hasPhoto || isDev ? 0 : undefined}
+          onClick={handlePrimaryAction}
+          role={linkedBreeder || hasPhoto || isDev ? 'button' : undefined}
+          tabIndex={linkedBreeder || hasPhoto || isDev ? 0 : undefined}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              if (hasPhoto) {
-                setLightbox({
-                  role: meta.role,
-                  name,
-                  morph,
-                  year: node?.year,
-                  sex,
-                  notes: node?.notes,
-                  image,
-                });
-              } else if (isDev) {
-                handleUploadSlotPhoto(slotKey, node);
-              }
+              handlePrimaryAction();
             }
           }}
         >
@@ -164,7 +167,7 @@ export const PedigreeTree: React.FC<PedigreeTreeProps> = ({ product }) => {
             <>
               <img src={image} alt={`${meta.role} — ${name}`} loading="lazy" />
               <span className="v2-ped-zoom-hint" aria-hidden="true">
-                <Maximize2 size={12} />
+                {linkedBreeder ? <GitBranch size={12} /> : <Maximize2 size={12} />}
               </span>
             </>
           ) : (
@@ -175,7 +178,7 @@ export const PedigreeTree: React.FC<PedigreeTreeProps> = ({ product }) => {
           )}
 
           <span className={`v2-ped-sex-pill is-${sex.toLowerCase()}`}>
-            {sex === 'M' ? '♂' : '♀'} {compact ? meta.shortRole : meta.role}
+            {sexSymbol} {compact ? meta.shortRole : meta.role}
           </span>
 
           {isDev && (
@@ -202,6 +205,15 @@ export const PedigreeTree: React.FC<PedigreeTreeProps> = ({ product }) => {
               {node?.year && <span className="font-mono">{node.year}</span>}
               {!compact && node?.notes && <span className="v2-ped-node-note">{node.notes}</span>}
             </div>
+          )}
+          {linkedBreeder && (
+            <button
+              type="button"
+              className="v2-ped-db-link"
+              onClick={() => setModalTarget({ kind: 'breeder', breederId: linkedBreeder.id })}
+            >
+              Scheda &amp; Albero <ChevronRight size={12} />
+            </button>
           )}
         </div>
       </div>
@@ -252,7 +264,6 @@ export const PedigreeTree: React.FC<PedigreeTreeProps> = ({ product }) => {
       </div>
 
       {pedigree.isParthenogenetic ? (
-        /* Parthenogenetic single maternal branch */
         <div className="v2-ped-partheno-flow">
           <div className="v2-ped-stem-v" aria-hidden="true" />
           <div className="v2-ped-tier-label">
@@ -267,7 +278,6 @@ export const PedigreeTree: React.FC<PedigreeTreeProps> = ({ product }) => {
           <div className="v2-ped-partheno-col">{renderAncestorCard('maternalGranddame')}</div>
         </div>
       ) : (
-        /* Full 3-Generation Bi-Parental Pedigree Tree */
         <>
           <div className="v2-ped-branch-split" aria-hidden="true">
             <span className="v2-ped-stem-top" />
@@ -277,7 +287,6 @@ export const PedigreeTree: React.FC<PedigreeTreeProps> = ({ product }) => {
           </div>
 
           <div className="v2-ped-branches-grid">
-            {/* Paternal Side */}
             <div className="v2-ped-branch-col">
               <div className="v2-ped-tier-label">
                 <span>GENITORI · LINEA PATERNA (♂)</span>
@@ -300,7 +309,6 @@ export const PedigreeTree: React.FC<PedigreeTreeProps> = ({ product }) => {
               </div>
             </div>
 
-            {/* Maternal Side */}
             <div className="v2-ped-branch-col">
               <div className="v2-ped-tier-label">
                 <span>GENITORI · LINEA MATERNA (♀)</span>
@@ -325,6 +333,9 @@ export const PedigreeTree: React.FC<PedigreeTreeProps> = ({ product }) => {
           </div>
         </>
       )}
+
+      {/* Interactive Breeder & Multi-Gen Genealogy Modal when clicking DB-linked ancestor */}
+      <BreederGenealogyModal initialTarget={modalTarget} onClose={() => setModalTarget(null)} />
 
       {/* Lightbox for full-size ancestor photo inspection */}
       {lightbox && (
@@ -351,7 +362,7 @@ export const PedigreeTree: React.FC<PedigreeTreeProps> = ({ product }) => {
             <div className="v2-lightbox-caption">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <span className={`v2-ped-sex-pill inline is-${(lightbox.sex ?? 'M').toLowerCase()}`}>
-                  {lightbox.sex === 'F' ? '♀' : '♂'} {lightbox.role}
+                  {lightbox.sex === 'F' ? '♀' : lightbox.sex === 'M' ? '♂' : '?'} {lightbox.role}
                 </span>
                 {lightbox.year && (
                   <span className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
