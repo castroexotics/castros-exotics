@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Bot,
   Check,
+  Dna,
   Download,
   ExternalLink,
   Eye,
@@ -25,11 +26,12 @@ import {
   RotateCcw,
   Save,
   ShieldCheck,
+  Sparkles,
   Upload,
   Wrench,
   X,
 } from 'lucide-react';
-import { useSiteContent } from '../../context/SiteContentContext';
+import { useSiteContent, type DevEditorTab } from '../../context/SiteContentContext';
 import type { SiteContent } from '../../data/siteContent';
 import { GITHUB_BRANCH, GITHUB_OWNER, GITHUB_REPO } from '../../utils/githubSync';
 import { AdminAuthModal } from './AdminAuthModal';
@@ -42,9 +44,16 @@ import { ChatbotEditorTab } from './ChatbotEditorTab';
 import { MediaPickerModal, type ProjectAsset } from './MediaPickerModal';
 import { QuickTextEditModal } from './QuickTextEditModal';
 
+type ToastTone = 'success' | 'error' | 'info';
+
+interface StudioToast {
+  text: string;
+  tone: ToastTone;
+}
+
 /* ==================== TAB 1: DASHBOARD PANORAMICA ==================== */
 
-const DashboardTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToast }) => {
+const DashboardTab: React.FC<{ onToast: (msg: string, tone?: ToastTone) => void }> = ({ onToast }) => {
   const {
     content,
     isDirty,
@@ -65,6 +74,10 @@ const DashboardTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToast })
   const totalProducts = content.products.length;
   const totalMacros = content.macroCategories.length;
   const totalSubs = content.categories.filter((c) => c.id !== 'all').length;
+  const totalBreedingItems =
+    content.breedersShowcase.pairs.length +
+    content.breedersShowcase.breeders.length +
+    content.gallerySection.items.length;
   const isPrivate = Boolean(content.maintenanceMode?.enabled);
 
   const togglePrivateMode = () => {
@@ -72,8 +85,9 @@ const DashboardTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToast })
     setByPath('maintenanceMode.enabled', next);
     onToast(
       next
-        ? 'Modalità Privata attivata in bozza! Clicca "Pubblica Modifiche" per oscurare il sito al pubblico.'
-        : 'Sito rimesso Pubblico in bozza! Clicca "Pubblica Modifiche" per renderlo visibile a tutti.',
+        ? 'Modalità Privata attivata in bozza! Clicca "Salva & Pubblica" in basso per oscurare il sito.'
+        : 'Sito rimesso Pubblico in bozza! Clicca "Salva & Pubblica" in basso per riaprirlo online.',
+      'info',
     );
   };
 
@@ -84,13 +98,9 @@ const DashboardTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToast })
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
             <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              <strong>Password iniziale attiva:</strong> prima di pubblicare online imposta la tua password personale nella scheda{' '}
-              <button
-                type="button"
-                className="dev-inline-link"
-                onClick={() => setEditorTab('security')}
-              >
-                Accesso &amp; Sicurezza
+              <strong>Password locale iniziale attiva:</strong> puoi cambiarla in qualsiasi momento nella sezione{' '}
+              <button type="button" className="dev-inline-link" onClick={() => setEditorTab('security')}>
+                Manutenzione &amp; Accesso
               </button>
               .
             </div>
@@ -98,128 +108,134 @@ const DashboardTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToast })
         </div>
       )}
 
-      {/* Cloud CMS / GitHub Auto-Sync Status Card */}
-      <div className="dev-section-card">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-              <span className={`dev-status-dot ${hasCloudCmsSession ? 'live' : 'private'}`} />
-              <strong style={{ fontSize: '0.86rem' }}>
-                {hasCloudCmsSession ? 'Pubblicazione Cloud GitHub Attiva' : 'Modalità Sviluppo Locale'}
-              </strong>
-            </div>
-            <div className="dev-hint" style={{ margin: '3px 0 0' }}>
-              {hasCloudCmsSession ? (
-                <>
-                  Ogni salvataggio invia prodotti, testi e foto su{' '}
-                  <code className="font-mono">
-                    {GITHUB_OWNER}/{GITHUB_REPO} ({GITHUB_BRANCH})
-                  </code>{' '}
-                  via <code className="font-mono">/api/cms</code>
-                  {pendingGithubPhotosCount > 0 ? ` · ${pendingGithubPhotosCount} foto in coda` : ''}.
-                </>
-              ) : (
-                <>
-                  In locale i salvataggi aggiornano i file su disco. Sul sito live la pubblicazione avviene automaticamente via <code className="font-mono">/api/cms</code>.
-                </>
-              )}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="btn btn-sm btn-outline"
-            style={{ flexShrink: 0 }}
-            onClick={() => setEditorTab('security')}
-          >
-            <GitBranch size={13} /> Dettagli
-          </button>
-        </div>
-        {lastGithubCommit && (
-          <div style={{ marginTop: '8px', fontSize: '0.74rem' }}>
-            <a
-              href={lastGithubCommit.url}
-              target="_blank"
-              rel="noreferrer"
-              className="dev-inline-link"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-            >
-              Ultimo commit: <code className="font-mono">{lastGithubCommit.shortSha}</code> <ExternalLink size={12} />
-            </a>
-          </div>
-        )}
-      </div>
-
-      {/* 1-Click Private / Maintenance Mode Switch Card */}
-      <div className={`dev-section-card dev-maint-toggle-card ${isPrivate ? 'is-private' : ''}`}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-              <span className={`dev-status-dot ${isPrivate ? 'private' : 'live'}`} />
-              <strong style={{ fontSize: '0.88rem' }}>
-                {isPrivate ? 'Sito Privato (Manutenzione ON)' : 'Sito Pubblico (Online)'}
-              </strong>
-            </div>
-            <div className="dev-hint" style={{ margin: '3px 0 0' }}>
-              {isPrivate
-                ? 'I visitatori vedono la schermata di manutenzione. Solo tu vedi e modifichi il sito.'
-                : 'Attiva per mettere il sito in manutenzione e lavorarci in privato.'}
-            </div>
-          </div>
-          <button
-            type="button"
-            className={`btn btn-sm ${isPrivate ? 'btn-primary' : 'btn-outline'}`}
-            style={{ flexShrink: 0 }}
-            onClick={togglePrivateMode}
-          >
-            <Lock size={13} /> {isPrivate ? 'Riporta Online' : 'Metti Privato'}
-          </button>
-        </div>
-        <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            style={{ fontSize: '0.74rem', padding: '5px 10px' }}
-            onClick={() => {
-              setEditorOpen(false);
-              setMaintenancePreview(true);
-            }}
-          >
-            <Eye size={13} /> Anteprima Schermata
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            style={{ fontSize: '0.74rem', padding: '5px 10px' }}
-            onClick={() => setEditorTab('security')}
-          >
-            Personalizza Messaggio →
-          </button>
-        </div>
-      </div>
-
-      {/* KPI Summary */}
+      {/* KPI Summary Grid */}
       <div className="dev-kpi-grid">
         <button type="button" className="dev-kpi-card" onClick={() => setEditorTab('products')}>
           <span className="dev-kpi-num">{totalProducts}</span>
           <span className="dev-kpi-label">Prodotti</span>
         </button>
         <button type="button" className="dev-kpi-card" onClick={() => setEditorTab('categories')}>
-          <span className="dev-kpi-num">{totalMacros}</span>
-          <span className="dev-kpi-label">Macro-cat.</span>
+          <span className="dev-kpi-num">
+            {totalMacros}/{totalSubs}
+          </span>
+          <span className="dev-kpi-label">Macro / Sottocat.</span>
         </button>
-        <button type="button" className="dev-kpi-card" onClick={() => setEditorTab('categories')}>
-          <span className="dev-kpi-num">{totalSubs}</span>
-          <span className="dev-kpi-label">Sottocat.</span>
+        <button type="button" className="dev-kpi-card" onClick={() => setEditorTab('breeding')}>
+          <span className="dev-kpi-num">{totalBreedingItems}</span>
+          <span className="dev-kpi-label">Coppie &amp; Foto</span>
         </button>
         <button type="button" className="dev-kpi-card" onClick={() => setEditorTab('security')}>
-          <span className="dev-kpi-num" style={{ color: isDirty ? '#f3c868' : '#34d399', fontSize: '0.95rem' }}>
-            {isDirty ? 'Bozza' : 'Live'}
+          <span
+            className="dev-kpi-num"
+            style={{ color: isDirty ? '#fbbf24' : '#34d399', fontSize: '0.98rem' }}
+          >
+            {isDirty ? 'Bozza' : 'Online'}
           </span>
           <span className="dev-kpi-label">Stato Sito</span>
         </button>
       </div>
 
-      {/* 4 Big 1-Click Action Cards */}
+      {/* Status Duo: Maintenance + Cloud Sync */}
+      <div className="dev-dash-status-grid">
+        {/* 1-Click Private / Maintenance Mode Card */}
+        <div className={`dev-section-card dev-maint-toggle-card ${isPrivate ? 'is-private' : ''}`}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                <span className={`dev-status-dot ${isPrivate ? 'private' : 'live'}`} />
+                <strong style={{ fontSize: '0.88rem' }}>
+                  {isPrivate ? 'Sito Privato (Manutenzione)' : 'Sito Pubblico (Online)'}
+                </strong>
+              </div>
+              <div className="dev-hint" style={{ margin: '4px 0 0' }}>
+                {isPrivate
+                  ? 'I visitatori vedono la schermata di manutenzione.'
+                  : 'Visibile a tutti. Attiva per lavorare in privato.'}
+              </div>
+            </div>
+            <button
+              type="button"
+              className={`btn btn-sm v2-btn-rounded ${isPrivate ? 'btn-primary' : 'btn-outline'}`}
+              style={{ flexShrink: 0 }}
+              onClick={togglePrivateMode}
+            >
+              <Lock size={13} /> {isPrivate ? 'Riapri' : 'Privato'}
+            </button>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              style={{ fontSize: '0.74rem', padding: '5px 10px' }}
+              onClick={() => {
+                setEditorOpen(false);
+                setMaintenancePreview(true);
+              }}
+            >
+              <Eye size={13} /> Anteprima Schermata
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              style={{ fontSize: '0.74rem', padding: '5px 10px' }}
+              onClick={() => setEditorTab('security')}
+            >
+              Personalizza →
+            </button>
+          </div>
+        </div>
+
+        {/* Cloud CMS / GitHub Auto-Sync Status Card */}
+        <div className="dev-section-card">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                <span className={`dev-status-dot ${hasCloudCmsSession ? 'live' : 'private'}`} />
+                <strong style={{ fontSize: '0.88rem' }}>
+                  {hasCloudCmsSession ? 'Pubblicazione Cloud Attiva' : 'Modalità Locale'}
+                </strong>
+              </div>
+              <div className="dev-hint" style={{ margin: '4px 0 0' }}>
+                {hasCloudCmsSession ? (
+                  <>
+                    Push automatico su{' '}
+                    <code className="font-mono">
+                      {GITHUB_OWNER}/{GITHUB_REPO}
+                    </code>{' '}
+                    ({GITHUB_BRANCH})
+                    {pendingGithubPhotosCount > 0 ? ` · ${pendingGithubPhotosCount} foto in coda` : ''}.
+                  </>
+                ) : (
+                  <>Salvataggio locale su disco attivo. Online usa automaticamente /api/cms.</>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline v2-btn-rounded"
+              style={{ flexShrink: 0 }}
+              onClick={() => setEditorTab('security')}
+            >
+              <GitBranch size={13} /> Info
+            </button>
+          </div>
+          {lastGithubCommit && (
+            <div style={{ marginTop: '10px', fontSize: '0.74rem' }}>
+              <a
+                href={lastGithubCommit.url}
+                target="_blank"
+                rel="noreferrer"
+                className="dev-inline-link"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+              >
+                Ultimo commit: <code className="font-mono">{lastGithubCommit.shortSha}</code> <ExternalLink size={12} />
+              </a>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 4 Big 1-Click Quick Action Tiles */}
       <div className="dev-section-card">
         <div className="dev-card-title">Azioni Rapide</div>
         <div className="dev-quick-grid">
@@ -246,34 +262,26 @@ const DashboardTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToast })
               setVisualMode(next);
               if (next) {
                 setEditorOpen(false);
-                onToast('Modifica Visuale attiva: clicca qualsiasi testo o foto sul sito!');
+                onToast('Modifica Visuale attiva: clicca qualsiasi testo o foto sul sito!', 'info');
               }
             }}
           >
             <MousePointerClick size={18} />
             <div>
               <strong>{visualMode ? 'Visuale: ON' : 'Modifica sul Sito'}</strong>
-              <span>Clicca direttamente testi e foto</span>
+              <span>Clicca testi e foto in pagina</span>
             </div>
           </button>
 
-          <button
-            type="button"
-            className="dev-quick-tile"
-            onClick={() => setEditorTab('categories')}
-          >
-            <FolderTree size={18} />
+          <button type="button" className="dev-quick-tile" onClick={() => setEditorTab('breeding')}>
+            <Dna size={18} />
             <div>
-              <strong>Categorie</strong>
-              <span>Gestisci macro, sottocategorie e cover</span>
+              <strong>Coppie &amp; Galleria</strong>
+              <span>Riproduttori {content.breedersShowcase.currentYear} e scatti</span>
             </div>
           </button>
 
-          <button
-            type="button"
-            className="dev-quick-tile"
-            onClick={() => setEditorTab('media')}
-          >
+          <button type="button" className="dev-quick-tile" onClick={() => setEditorTab('media')}>
             <Upload size={18} />
             <div>
               <strong>Carica Foto</strong>
@@ -283,25 +291,25 @@ const DashboardTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToast })
         </div>
       </div>
 
-      {/* Guided Shortcuts */}
+      {/* Direct Guided Shortcuts */}
       <div className="dev-section-card">
-        <div className="dev-card-title">Cosa vuoi modificare?</div>
+        <div className="dev-card-title">Accesso Diretto alle Sezioni</div>
         <div className="dev-shortcut-list">
           <button type="button" className="dev-shortcut-row" onClick={() => setEditorTab('products')}>
-            <span>Prezzi, disponibilità, varianti, schede cura e pedigree</span>
+            <span>Catalogo: prezzi, disponibilità, varianti, schede cura e pedigree</span>
             <span className="dev-shortcut-tag">Prodotti →</span>
           </button>
+          <button type="button" className="dev-shortcut-row" onClick={() => setEditorTab('categories')}>
+            <span>Macro-categorie, sottocategorie e cover della homepage</span>
+            <span className="dev-shortcut-tag">Categorie →</span>
+          </button>
           <button type="button" className="dev-shortcut-row" onClick={() => setEditorTab('site')}>
-            <span>Hero Home, spedizioni, fiere 2026, recensioni e galleria</span>
-            <span className="dev-shortcut-tag">Sito →</span>
+            <span>Hero Home, barra annunci, spedizioni, fiere, recensioni e footer</span>
+            <span className="dev-shortcut-tag">Sezioni &amp; Testi →</span>
           </button>
           <button type="button" className="dev-shortcut-row" onClick={() => setEditorTab('bot')}>
-            <span>Araki AI (Gemini 4 Neon) e Bot Ordini WhatsApp/Email</span>
-            <span className="dev-shortcut-tag">Bot &amp; AI →</span>
-          </button>
-          <button type="button" className="dev-shortcut-row" onClick={() => setEditorTab('security')}>
-            <span>Stato pubblicazione GitHub, sessione proprietario e backup JSON</span>
-            <span className="dev-shortcut-tag">Accesso →</span>
+            <span>Araki AI (Gemini) e Bot Ordini WhatsApp/Email</span>
+            <span className="dev-shortcut-tag">AI &amp; Bot →</span>
           </button>
         </div>
       </div>
@@ -311,7 +319,7 @@ const DashboardTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToast })
 
 /* ==================== MEDIA MANAGER TAB ==================== */
 
-const MediaManagerTab: React.FC = () => {
+const MediaManagerTab: React.FC<{ onToast: (msg: string, tone?: ToastTone) => void }> = ({ onToast }) => {
   const { content, setByPath, openImagePicker, fetchMediaAssets, uploadMediaFile } = useSiteContent();
   const [assets, setAssets] = useState<ProjectAsset[]>([]);
   const [loading, setLoading] = useState(false);
@@ -339,14 +347,16 @@ const MediaManagerTab: React.FC = () => {
     try {
       const res = await uploadMediaFile(file);
       if (!res.ok) throw new Error(res.error || 'Upload fallito');
-      setStatusMsg(
-        res.url?.startsWith('blob:')
-          ? `Foto "${file.name}" pronta in anteprima! Clicca "Salva su GitHub" per caricarla nel repository.`
-          : `Caricata e pronta: ${res.url}`,
-      );
+      const msg = res.url?.startsWith('blob:')
+        ? `Foto "${file.name}" pronta in anteprima! Clicca "Salva & Pubblica" per caricarla su GitHub.`
+        : `Caricata e pronta: ${res.url}`;
+      setStatusMsg(msg);
+      onToast(msg, 'success');
       void loadAssets();
     } catch (err) {
-      setStatusMsg(err instanceof Error ? err.message : 'Errore upload');
+      const errText = err instanceof Error ? err.message : 'Errore upload';
+      setStatusMsg(errText);
+      onToast(errText, 'error');
     } finally {
       setUploading(false);
     }
@@ -366,7 +376,7 @@ const MediaManagerTab: React.FC = () => {
   return (
     <div className="dev-form-stack">
       <div className="dev-section-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <div className="dev-card-title" style={{ margin: 0 }}>
             Libreria Foto ({assets.length})
           </div>
@@ -382,20 +392,35 @@ const MediaManagerTab: React.FC = () => {
                 e.target.value = '';
               }}
             />
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => fileRef.current?.click()}>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm v2-btn-rounded"
+              onClick={() => fileRef.current?.click()}
+              disabled={uploading}
+            >
               <Upload size={13} /> {uploading ? 'Caricamento...' : 'Carica Foto'}
             </button>
-            <button type="button" className="icon-btn" style={{ width: '34px', height: '34px' }} onClick={() => void loadAssets()}>
+            <button
+              type="button"
+              className="icon-btn"
+              style={{ width: '34px', height: '34px' }}
+              onClick={() => void loadAssets()}
+              title="Aggiorna libreria"
+            >
               <RefreshCw size={13} className={loading ? 'dev-spin' : undefined} />
             </button>
           </div>
         </div>
-        {statusMsg && <div className="dev-alert-success" style={{ marginTop: '8px' }}>{statusMsg}</div>}
-        <div className="dev-media-grid" style={{ maxHeight: '280px', marginTop: '10px' }}>
+        {statusMsg && (
+          <div className="dev-alert-success" style={{ marginTop: '10px' }}>
+            {statusMsg}
+          </div>
+        )}
+        <div className="dev-media-grid" style={{ maxHeight: '300px', marginTop: '12px' }}>
           {assets.map((asset) => (
             <div key={asset.url} className="dev-media-tile" title={asset.url}>
               <div className="dev-media-thumb-wrap">
-                <img src={asset.url} alt={asset.name} loading="lazy" />
+                <img src={asset.url} alt={asset.name} loading="lazy" decoding="async" />
               </div>
               <div className="dev-media-meta">
                 <span className="dev-media-name">{asset.name}</span>
@@ -409,17 +434,17 @@ const MediaManagerTab: React.FC = () => {
       <div className="dev-section-card">
         <div className="dev-card-title">Immagini Globali del Sito</div>
         <div className="dev-hint">Clicca &ldquo;Sostituisci&rdquo; per cambiare subito qualsiasi foto principale.</div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
           {globalSlots.map((slot) => (
             <div key={slot.path} className="dev-product-row">
-              <img src={slot.url} alt={slot.label} className="dev-product-thumb" />
+              <img src={slot.url} alt={slot.label} className="dev-product-thumb" loading="lazy" decoding="async" />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="dev-product-row-title">{slot.label}</div>
                 <div className="dev-product-row-meta font-mono">{slot.url}</div>
               </div>
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
+                className="btn btn-outline btn-sm v2-btn-rounded"
                 onClick={() =>
                   openImagePicker({
                     label: slot.label,
@@ -438,9 +463,9 @@ const MediaManagerTab: React.FC = () => {
   );
 };
 
-/* ==================== SECURITY, DOMAIN & BACKUP TAB ==================== */
+/* ==================== SECURITY, MAINTENANCE & BACKUP TAB ==================== */
 
-const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToast }) => {
+const SecurityBackupTab: React.FC<{ onToast: (msg: string, tone?: ToastTone) => void }> = ({ onToast }) => {
   const {
     content,
     isLocalDev,
@@ -495,9 +520,10 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
       setCurPwd('');
       setNewPwd('');
       setPwdMsg({ ok: true, text: res.message || 'Password proprietario aggiornata!' });
-      onToast('Password Owner aggiornata e salvata con hash scrypt!');
+      onToast('Password Owner aggiornata e salvata con hash scrypt!', 'success');
     } else {
       setPwdMsg({ ok: false, text: res.error || 'Errore aggiornamento password.' });
+      onToast(res.error || 'Errore aggiornamento password.', 'error');
     }
   };
 
@@ -509,7 +535,7 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
     a.download = `castros-exotics-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    onToast('Backup JSON scaricato!');
+    onToast('Backup JSON scaricato!', 'success');
   };
 
   const handleImportFile = async (file: File) => {
@@ -520,9 +546,9 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
         throw new Error('Il file JSON non corrisponde alla struttura del sito.');
       }
       importContent(parsed);
-      onToast('JSON importato in anteprima! Clicca "Pubblica Modifiche" per renderlo permanente.');
+      onToast('JSON importato in bozza! Clicca "Salva & Pubblica" per renderlo permanente.', 'info');
     } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Errore importazione JSON');
+      onToast(err instanceof Error ? err.message : 'Errore importazione JSON', 'error');
     }
   };
 
@@ -541,7 +567,7 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
             className="font-mono"
             style={{
               fontSize: '0.68rem',
-              padding: '2px 8px',
+              padding: '3px 9px',
               borderRadius: '999px',
               background: hasCloudCmsSession ? 'rgba(16, 185, 129, 0.16)' : 'rgba(245, 158, 11, 0.16)',
               color: hasCloudCmsSession ? '#34d399' : '#fbbf24',
@@ -552,28 +578,40 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
           </span>
         </div>
 
-        <p className="dev-hint" style={{ margin: '0 0 8px', lineHeight: 1.5 }}>
-          Quando clicchi su <strong>Salva / Pubblica</strong>, Cloudflare Pages Function (<code className="font-mono">/api/cms</code>) verifica la tua password proprietario lato server e invia automaticamente{' '}
-          <code className="font-mono">src/data/siteContent.json</code> e le nuove foto in{' '}
-          <code className="font-mono">public/assets/uploads/</code> al repository{' '}
+        <p className="dev-hint" style={{ margin: '0 0 8px', lineHeight: 1.55 }}>
+          Ogni salvataggio invia <code className="font-mono">src/data/siteContent.json</code> e le nuove foto in{' '}
+          <code className="font-mono">public/assets/uploads/</code> a{' '}
           <code className="font-mono">
             {GITHUB_OWNER}/{GITHUB_REPO}
           </code>{' '}
-          (branch <code className="font-mono">{GITHUB_BRANCH}</code>).
+          (branch <code className="font-mono">{GITHUB_BRANCH}</code>) tramite Cloudflare Pages Function{' '}
+          <code className="font-mono">/api/cms</code>.
         </p>
 
-        <div className="dev-hint" style={{ fontSize: '0.73rem', lineHeight: 1.45 }}>
-          Sicurezza: la password viene verificata lato server tramite <code className="font-mono">ADMIN_PASSWORD</code> e il push su GitHub usa il <code className="font-mono">GITHUB_TOKEN</code> protetto tra le variabili d&apos;ambiente di Cloudflare Pages (nessun token viene mai esposto nel browser o nel codice).
+        <div className="dev-hint" style={{ fontSize: '0.74rem', lineHeight: 1.5 }}>
+          Sicurezza: <code className="font-mono">ADMIN_PASSWORD</code> e{' '}
+          <code className="font-mono">GITHUB_TOKEN</code> sono protetti lato server su Cloudflare Pages.
         </div>
 
         {pendingGithubPhotosCount > 0 && (
           <div className="dev-alert-warn" style={{ marginTop: '10px' }}>
-            Hai <strong>{pendingGithubPhotosCount}</strong> {pendingGithubPhotosCount === 1 ? 'nuova foto pronta' : 'nuove foto pronte'} per essere caricate su GitHub al prossimo salvataggio.
+            Hai <strong>{pendingGithubPhotosCount}</strong>{' '}
+            {pendingGithubPhotosCount === 1 ? 'nuova foto pronta' : 'nuove foto pronte'} per il prossimo push.
           </div>
         )}
 
         {lastGithubCommit && (
-          <div className="dev-alert-success" style={{ marginTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+          <div
+            className="dev-alert-success"
+            style={{
+              marginTop: '10px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px',
+              flexWrap: 'wrap',
+            }}
+          >
             <span>
               Ultimo push: <code className="font-mono">{lastGithubCommit.shortSha}</code>
               {lastGithubCommit.uploadedPhotosCount > 0 ? ` (+${lastGithubCommit.uploadedPhotosCount} foto)` : ''} ·{' '}
@@ -609,8 +647,9 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
                 setByPath('maintenanceMode.enabled', e.target.checked);
                 onToast(
                   e.target.checked
-                    ? 'Manutenzione attivata (clicca "Pubblica Modifiche" per applicarla al pubblico).'
-                    : 'Manutenzione disattivata (clicca "Pubblica Modifiche" per riaprire il sito).',
+                    ? 'Manutenzione attivata in bozza (clicca "Salva & Pubblica" per applicarla).'
+                    : 'Manutenzione disattivata in bozza (clicca "Salva & Pubblica" per riaprire il sito).',
+                  'info',
                 );
               }}
             />
@@ -618,8 +657,8 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
           </label>
         </div>
 
-        <p className="dev-hint" style={{ margin: '0 0 10px' }}>
-          Quando è attiva e pubblicata, i visitatori vedono una schermata di manutenzione a tema Castro&apos;s Exotics mentre tu puoi navigare e modificare liberamente l&apos;intero sito.
+        <p className="dev-hint" style={{ margin: '0 0 12px' }}>
+          Quando è attiva e pubblicata, i visitatori vedono la schermata di manutenzione mentre tu lavori liberamente.
         </p>
 
         <div className="dev-grid-2">
@@ -664,7 +703,17 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
           />
         </div>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', color: 'var(--text-secondary)', cursor: 'pointer', marginBottom: '10px' }}>
+        <label
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            fontSize: '0.8rem',
+            color: 'var(--text-secondary)',
+            cursor: 'pointer',
+            marginBottom: '12px',
+          }}
+        >
           <input
             type="checkbox"
             checked={maint.showContacts !== false}
@@ -676,7 +725,7 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button
             type="button"
-            className="btn btn-outline btn-sm"
+            className="btn btn-outline btn-sm v2-btn-rounded"
             style={{ flex: 1 }}
             onClick={() => {
               setEditorOpen(false);
@@ -687,8 +736,8 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
           </button>
           <button
             type="button"
-            className="btn btn-primary btn-sm"
-            style={{ flex: 1, opacity: isSaving || !isDirty ? 0.6 : 1 }}
+            className="btn btn-primary btn-sm v2-btn-rounded"
+            style={{ flex: 1 }}
             disabled={isSaving || !isDirty}
             onClick={async () => {
               const res = await publishChanges();
@@ -698,41 +747,43 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
                     (maint.enabled
                       ? 'Sito ora PRIVATO (Manutenzione pubblicata)!'
                       : 'Sito ora PUBBLICO e online!'),
+                  'success',
                 );
               } else {
-                onToast(res.error || 'Errore durante il salvataggio.');
+                onToast(res.error || 'Errore durante il salvataggio.', 'error');
               }
             }}
           >
-            <Save size={14} /> {isSaving ? (hasCloudCmsSession ? 'Invio a GitHub...' : 'Salvo...') : hasCloudCmsSession ? 'Salva su GitHub' : 'Salva & Pubblica'}
+            <Save size={14} />{' '}
+            {isSaving ? 'Pubblicazione...' : hasCloudCmsSession ? 'Salva su GitHub' : 'Salva & Pubblica'}
           </button>
         </div>
       </div>
 
-      {/* Domain Access Info */}
+      {/* Domain Access Info & Lock */}
       <div className="dev-section-card">
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
           <Globe size={17} color="#34d399" />
           <div className="dev-card-title" style={{ margin: 0 }}>
-            Accesso Riservato sul Tuo Dominio
+            Accesso Riservato &amp; Anteprima Visitatore
           </div>
         </div>
         <p className="dev-hint" style={{ margin: '0 0 8px', lineHeight: 1.5 }}>
-          Sul sito pubblicato i visitatori <strong>non vedono nessun pulsante</strong> di modifica. Solo tu puoi sbloccare questo pannello in 3 modi:
+          I visitatori <strong>non vedono nessun pulsante</strong> di modifica. Puoi sbloccare lo Studio in 3 modi:
         </p>
         <div className="dev-hint" style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <div>1. Apri <code className="font-mono">https://tuodominio.it/#/admin</code></div>
           <div>2. Premi <code className="font-mono">Ctrl + Shift + E</code> (da PC/Mac)</div>
-          <div>3. Fai <strong>5 clic rapidi</strong> sulla riga copyright nel Footer (comodo da smartphone)</div>
+          <div>3. Fai <strong>5 clic rapidi</strong> sulla riga copyright nel Footer (da smartphone)</div>
         </div>
         <div style={{ marginTop: '12px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button
             type="button"
-            className="btn btn-outline btn-sm"
+            className="btn btn-outline btn-sm v2-btn-rounded"
             style={{ flex: 1 }}
             onClick={() => {
               void logoutOwner();
-              onToast('Studio bloccato: ora stai vedendo il sito esattamente come un visitatore.');
+              onToast('Studio bloccato: ora vedi il sito esattamente come un visitatore.', 'info');
             }}
           >
             <LogOut size={14} /> {isLocalDev ? 'Anteprima Visitatore (Blocca)' : 'Esci e Blocca Studio'}
@@ -740,67 +791,60 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
         </div>
       </div>
 
-      {/* Owner Password Change (only relevant when a live Node admin server is running) */}
+      {/* Local Node Server Password Change (only visible when local Node server active) */}
       {(hasLiveServer || isLocalDev) && (
-      <form className="dev-section-card" onSubmit={handlePasswordSubmit}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-          <KeyRound size={16} color="var(--crimson-bright)" />
-          <div className="dev-card-title" style={{ margin: 0 }}>
-            Password Proprietario {isDefaultPassword ? '(Default — Cambiala!)' : '(Personalizzata ✓)'}
+        <form className="dev-section-card" onSubmit={handlePasswordSubmit}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+            <KeyRound size={16} color="var(--crimson-bright)" />
+            <div className="dev-card-title" style={{ margin: 0 }}>
+              Password Server Locale {isDefaultPassword ? '(Default — Cambiala!)' : '(Personalizzata ✓)'}
+            </div>
           </div>
-        </div>
-        <p className="dev-hint" style={{ margin: '0 0 10px' }}>
-          Salvata lato server con cifratura <code className="font-mono">scrypt</code> (mai in chiaro) e protetta contro tentativi ripetuti.
-          {isDefaultPassword && (
-            <>
-              {' '}Password iniziale di primo accesso: <code className="font-mono">CastroAdmin2026!</code>
-            </>
+          <p className="dev-hint" style={{ margin: '0 0 10px' }}>
+            Salvata lato server locale con cifratura <code className="font-mono">scrypt</code>.
+          </p>
+          <div className="dev-grid-2">
+            <div className="dev-field">
+              <label className="dev-label">Password Attuale</label>
+              <input
+                type="password"
+                className="field-input dev-input-sm"
+                placeholder={isLocalDev ? '(opzionale in locale)' : 'Password attuale'}
+                value={curPwd}
+                onChange={(e) => setCurPwd(e.target.value)}
+              />
+            </div>
+            <div className="dev-field">
+              <label className="dev-label">Nuova Password (min. 8 car.)</label>
+              <input
+                type="password"
+                className="field-input dev-input-sm"
+                placeholder="Nuova password sicura..."
+                value={newPwd}
+                onChange={(e) => setNewPwd(e.target.value)}
+              />
+            </div>
+          </div>
+          {pwdMsg && (
+            <div className={pwdMsg.ok ? 'dev-alert-success' : 'dev-alert-error'} style={{ marginBottom: '8px' }}>
+              {pwdMsg.text}
+            </div>
           )}
-        </p>
-        <div className="dev-grid-2">
-          <div className="dev-field">
-            <label className="dev-label">Password Attuale</label>
-            <input
-              type="password"
-              className="field-input dev-input-sm"
-              placeholder={isLocalDev ? '(opzionale in locale)' : 'Password attuale'}
-              value={curPwd}
-              onChange={(e) => setCurPwd(e.target.value)}
-            />
-          </div>
-          <div className="dev-field">
-            <label className="dev-label">Nuova Password (min. 8 car.)</label>
-            <input
-              type="password"
-              className="field-input dev-input-sm"
-              placeholder="Nuova password sicura..."
-              value={newPwd}
-              onChange={(e) => setNewPwd(e.target.value)}
-            />
-          </div>
-        </div>
-        {pwdMsg && (
-          <div className={pwdMsg.ok ? 'dev-alert-success' : 'dev-alert-error'} style={{ marginBottom: '8px' }}>
-            {pwdMsg.text}
-          </div>
-        )}
-        <button
-          type="submit"
-          className="btn btn-primary btn-sm"
-          disabled={pwdSaving || newPwd.trim().length < 8 || !hasLiveServer}
-        >
-          <Lock size={13} /> {pwdSaving ? 'Aggiorno...' : 'Salva Nuova Password'}
-        </button>
-      </form>
+          <button
+            type="submit"
+            className="btn btn-primary btn-sm v2-btn-rounded"
+            disabled={pwdSaving || newPwd.trim().length < 8 || !hasLiveServer}
+          >
+            <Lock size={13} /> {pwdSaving ? 'Aggiorno...' : 'Salva Nuova Password'}
+          </button>
+        </form>
       )}
 
-      {/* Publish & Backup */}
+      {/* Backup & JSON Export/Import */}
       <div className="dev-section-card">
-        <div className="dev-card-title">Pubblicazione &amp; Backup Automatici</div>
+        <div className="dev-card-title">Backup &amp; Ripristino JSON</div>
         <p className="dev-hint">
-          Ogni salvataggio aggiorna live il sito per tutti i visitatori e crea automaticamente uno snapshot di sicurezza in{' '}
-          <code className="font-mono">server/cms-backups/</code> (ultimi 10 salvataggi). Per avviare in produzione sul tuo dominio usa:{' '}
-          <code className="font-mono">npm run build &amp;&amp; npm run start:prod</code>.
+          Esporta in qualsiasi momento uno snapshot completo di catalogo, categorie, riproduttori e testi, oppure ripristina un backup precedente.
         </p>
         {saveError && <div className="dev-alert-error">{saveError}</div>}
         {lastSavedAt && (
@@ -808,44 +852,8 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
             {lastSaveSummary || `Ultimo salvataggio: ${new Date(lastSavedAt).toLocaleTimeString('it-IT')}`}
           </div>
         )}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            disabled={isSaving || !isDirty}
-            style={{ flex: 1, opacity: isSaving || !isDirty ? 0.55 : 1 }}
-            onClick={async () => {
-              const res = await publishChanges();
-              if (res.ok) onToast(res.message || 'Modifiche pubblicate e salvate!');
-              else onToast(res.error || 'Errore durante il salvataggio.');
-            }}
-          >
-            <Save size={14} />{' '}
-            {isSaving
-              ? hasCloudCmsSession
-                ? 'Invio a GitHub...'
-                : 'Salvataggio...'
-              : hasCloudCmsSession
-                ? 'Salva su GitHub'
-                : 'Pubblica Modifiche'}
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            disabled={!isDirty}
-            style={{ opacity: !isDirty ? 0.5 : 1 }}
-            onClick={() => {
-              if (window.confirm('Scartare tutte le modifiche non salvate?')) {
-                discardChanges();
-                onToast('Modifiche non salvate ripristinate.');
-              }
-            }}
-          >
-            <RotateCcw size={14} /> Annulla
-          </button>
-        </div>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
-          <button type="button" className="btn btn-outline btn-sm" style={{ flex: 1 }} onClick={handleExport}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '10px' }}>
+          <button type="button" className="btn btn-outline btn-sm v2-btn-rounded" style={{ flex: 1 }} onClick={handleExport}>
             <Download size={14} /> Scarica Backup JSON
           </button>
           <input
@@ -861,22 +869,132 @@ const SecurityBackupTab: React.FC<{ onToast: (msg: string) => void }> = ({ onToa
           />
           <button
             type="button"
-            className="btn btn-outline btn-sm"
+            className="btn btn-outline btn-sm v2-btn-rounded"
             style={{ flex: 1 }}
             onClick={() => importInputRef.current?.click()}
           >
             <Upload size={14} /> Ripristina JSON
           </button>
         </div>
+        {isDirty && (
+          <div style={{ marginTop: '8px' }}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm btn-full"
+              onClick={() => {
+                if (window.confirm('Scartare tutte le modifiche non salvate?')) {
+                  discardChanges();
+                  onToast('Modifiche non salvate ripristinate.', 'info');
+                }
+              }}
+            >
+              <RotateCcw size={14} /> Annulla tutte le modifiche in bozza
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
+/* ==================== SECTION METADATA FOR SIDEBAR & HEADER ==================== */
+
+interface NavItemConfig {
+  id: DevEditorTab;
+  group: 'overview' | 'catalog' | 'system';
+  label: string;
+  shortLabel: string;
+  title: string;
+  subtitle: string;
+  icon: React.FC<{ size?: number }>;
+}
+
+const STUDIO_NAV_ITEMS: NavItemConfig[] = [
+  {
+    id: 'home',
+    group: 'overview',
+    label: 'Dashboard',
+    shortLabel: 'Home',
+    title: 'Panoramica Studio',
+    subtitle: 'Stato del sito, manutenzione rapida e scorciatoie operative.',
+    icon: LayoutDashboard,
+  },
+  {
+    id: 'products',
+    group: 'catalog',
+    label: 'Prodotti',
+    shortLabel: 'Prodotti',
+    title: 'Catalogo Prodotti',
+    subtitle: 'Aggiungi, modifica, riordina specie, prezzi, varianti, stabulazione e pedigree.',
+    icon: Package,
+  },
+  {
+    id: 'categories',
+    group: 'catalog',
+    label: 'Categorie',
+    shortLabel: 'Categorie',
+    title: 'Macro & Sottocategorie',
+    subtitle: 'Gestisci la struttura del catalogo e le immagini di copertina.',
+    icon: FolderTree,
+  },
+  {
+    id: 'site',
+    group: 'catalog',
+    label: 'Sezioni & Testi',
+    shortLabel: 'Sezioni',
+    title: 'Contenuti & Sezioni del Sito',
+    subtitle: 'Hero, barra annunci, spedizioni LAG, Chi Siamo, fiere, recensioni e footer.',
+    icon: FileText,
+  },
+  {
+    id: 'breeding',
+    group: 'catalog',
+    label: 'Riproduttori & Galleria',
+    shortLabel: 'Riproduttori',
+    title: 'Riproduttori, Coppie & Galleria',
+    subtitle: 'Gestisci progetti genetici, esemplari riproduttori e scatti di allevamento/fiere.',
+    icon: Dna,
+  },
+  {
+    id: 'media',
+    group: 'catalog',
+    label: 'Libreria Media',
+    shortLabel: 'Media',
+    title: 'Libreria Foto & Immagini Globali',
+    subtitle: 'Carica nuove immagini e aggiorna logo, hero e cover principali.',
+    icon: ImageIcon,
+  },
+  {
+    id: 'bot',
+    group: 'system',
+    label: 'Araki AI & Bot',
+    shortLabel: 'AI & Bot',
+    title: 'Assistente Araki AI & Bot Ordini',
+    subtitle: 'Configura chatbot Gemini, indice video YouTube e notifiche WhatsApp/Email.',
+    icon: Bot,
+  },
+  {
+    id: 'security',
+    group: 'system',
+    label: 'Manutenzione & Accesso',
+    shortLabel: 'Sistema',
+    title: 'Manutenzione, Pubblicazione & Backup',
+    subtitle: 'Modalità privata, sincronizzazione GitHub, sessione proprietario e backup JSON.',
+    icon: ShieldCheck,
+  },
+];
+
+const NAV_GROUPS: { id: NavItemConfig['group']; label: string }[] = [
+  { id: 'overview', label: 'Panoramica' },
+  { id: 'catalog', label: 'Catalogo & Contenuti' },
+  { id: 'system', label: 'Sistema & Automazioni' },
+];
+
 /* ==================== MAIN OWNER STUDIO SHELL ==================== */
 
 export const DevEditorStudio: React.FC = () => {
   const {
+    content,
     isDev,
     isAuthenticatedOwner,
     hasCloudCmsSession,
@@ -896,25 +1014,50 @@ export const DevEditorStudio: React.FC = () => {
     logoutOwner,
   } = useSiteContent();
 
-  const [wide, setWide] = useState(false);
-  const [siteSubTab, setSiteSubTab] = useState<'sections' | 'breeding'>('sections');
+  const [compactMode, setCompactMode] = useState(false);
   const [botSubTab, setBotSubTab] = useState<'chatbot' | 'whatsapp'>('chatbot');
-  const [devToast, setDevToast] = useState<string | null>(null);
+  const [devToast, setDevToast] = useState<StudioToast | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
-  const showDevToast = (msg: string) => {
-    setDevToast(msg);
-    window.setTimeout(() => {
-      setDevToast((cur) => (cur === msg ? null : cur));
-    }, 4500);
-  };
+  const showDevToast = useCallback((text: string, tone: ToastTone = 'success') => {
+    setDevToast({ text, tone });
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setDevToast(null);
+    }, 4800);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const handleSave = async () => {
     const res = await publishChanges();
     if (res.ok) {
-      showDevToast(res.message || 'Modifiche salvate e pubblicate live!');
+      showDevToast(res.message || 'Modifiche salvate e pubblicate live!', 'success');
     } else {
-      showDevToast(res.error || 'Errore durante il salvataggio.');
+      showDevToast(res.error || 'Errore durante il salvataggio.', 'error');
     }
+  };
+
+  const activeNav = STUDIO_NAV_ITEMS.find((item) => item.id === editorTab) ?? STUDIO_NAV_ITEMS[0];
+  const ActiveIcon = activeNav.icon;
+  const isPrivate = Boolean(content.maintenanceMode?.enabled);
+
+  const getBadgeForTab = (id: DevEditorTab): string | null => {
+    if (id === 'products') return String(content.products.length);
+    if (id === 'categories') return String(content.macroCategories.length);
+    if (id === 'breeding') {
+      return String(
+        content.breedersShowcase.pairs.length +
+          content.breedersShowcase.breeders.length +
+          content.gallerySection.items.length,
+      );
+    }
+    if (id === 'security' && isPrivate) return 'OFF';
+    return null;
   };
 
   const saveCtaLabel = isSaving
@@ -924,20 +1067,20 @@ export const DevEditorStudio: React.FC = () => {
     : hasCloudCmsSession
       ? pendingGithubPhotosCount > 0
         ? `Salva su GitHub (+${pendingGithubPhotosCount} foto)`
-        : 'Salva su GitHub'
-      : 'Pubblica Modifiche';
+        : 'Salva & Pubblica su GitHub'
+      : 'Salva & Pubblica';
 
   const shortSaveLabel = isSaving
     ? hasCloudCmsSession
       ? 'Invio...'
       : 'Salvo...'
     : hasCloudCmsSession
-      ? 'Salva su GitHub'
-      : 'Pubblica';
+      ? 'Pubblica'
+      : 'Salva';
 
   return (
     <>
-      {/* Secret Owner Login Gate (works on custom domain & local visitor preview) */}
+      {/* Password-Protected Owner Login Modal */}
       <AdminAuthModal />
 
       {isDev && (
@@ -951,13 +1094,19 @@ export const DevEditorStudio: React.FC = () => {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 {isDirty && (
-                  <button type="button" className="btn btn-primary btn-sm" style={{ padding: '5px 12px' }} onClick={() => void handleSave()}>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm v2-btn-rounded"
+                    style={{ padding: '5px 12px' }}
+                    disabled={isSaving}
+                    onClick={() => void handleSave()}
+                  >
                     <Save size={13} /> {shortSaveLabel}
                   </button>
                 )}
                 <button
                   type="button"
-                  className="btn btn-ghost btn-sm"
+                  className="btn btn-ghost btn-sm v2-btn-rounded"
                   style={{ padding: '5px 12px' }}
                   onClick={() => setVisualMode(false)}
                 >
@@ -985,7 +1134,7 @@ export const DevEditorStudio: React.FC = () => {
                 className="dev-dock-btn save-highlight"
                 disabled={isSaving}
                 onClick={() => void handleSave()}
-                title={hasCloudCmsSession ? 'Invia modifiche e foto su GitHub (branch main)' : 'Salva e pubblica subito le modifiche'}
+                title={hasCloudCmsSession ? 'Invia modifiche e foto su GitHub (branch main)' : 'Salva e pubblica subito'}
               >
                 <Save size={15} />
                 <span>{shortSaveLabel}</span>
@@ -1004,250 +1153,282 @@ export const DevEditorStudio: React.FC = () => {
             </button>
           </div>
 
-          {/* Side Studio Drawer */}
+          {/* Backdrop behind Studio Workspace on Desktop & Mobile */}
           {editorOpen && (
-            <aside className={`dev-studio-drawer ${wide ? 'wide' : ''}`} aria-label="Castro's Owner Studio">
-              <div className="dev-studio-header">
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <span className="dev-pill-badge">
-                      {isAuthenticatedOwner ? 'OWNER AUTH' : 'OWNER STUDIO'}
-                    </span>
-                    <span className="font-mono" style={{ fontSize: '0.68rem', color: isDirty ? 'var(--gold)' : '#34d399' }}>
-                      {isDirty ? '• MODIFICHE IN BOZZA' : '• TUTTO PUBBLICATO'}
-                    </span>
+            <div
+              className="dev-workspace-backdrop"
+              onClick={() => setEditorOpen(false)}
+              aria-hidden="true"
+            />
+          )}
+
+          {/* Brand-Matched Owner Studio Workspace Drawer */}
+          {editorOpen && (
+            <aside
+              className={`dev-studio-drawer dev-studio-workspace ${compactMode ? 'is-compact' : ''}`}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Castro's Owner Studio"
+            >
+              {/* Sticky Top Header Bar */}
+              <header className="dev-ws-topbar">
+                <div className="dev-ws-brand">
+                  <img
+                    src={content.brand.logoImage}
+                    alt={content.brand.name}
+                    width={34}
+                    height={34}
+                    className="dev-ws-logo"
+                  />
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <h2 className="font-display dev-ws-title">Castro&apos;s Owner Studio</h2>
+                      <span className={`dev-ws-status-pill font-mono ${isDirty ? 'is-dirty' : 'is-clean'}`}>
+                        <span className="dev-ws-status-dot" />
+                        {isDirty
+                          ? pendingGithubPhotosCount > 0
+                            ? `Bozza · +${pendingGithubPhotosCount} foto`
+                            : 'Modifiche non salvate'
+                          : isAuthenticatedOwner
+                            ? 'Tutto pubblicato'
+                            : 'Locale sincronizzato'}
+                      </span>
+                    </div>
                   </div>
-                  <h2 className="font-display" style={{ margin: '5px 0 0', fontSize: '1.22rem' }}>
-                    Castro&apos;s Owner Studio
-                  </h2>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div className="dev-ws-top-actions">
+                  <button
+                    type="button"
+                    className={`btn btn-sm v2-btn-rounded ${visualMode ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => {
+                      const next = !visualMode;
+                      setVisualMode(next);
+                      if (next) {
+                        setEditorOpen(false);
+                        showDevToast('Modifica Visuale attiva: clicca testi o immagini direttamente in pagina!', 'info');
+                      }
+                    }}
+                    title="Modifica cliccando direttamente sul sito"
+                  >
+                    <MousePointerClick size={14} />
+                    <span className="dev-ws-hide-sm">{visualMode ? 'Visuale ON' : 'Visuale'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="icon-btn dev-ws-hide-mobile"
+                    style={{ width: '36px', height: '36px' }}
+                    onClick={() => setCompactMode((c) => !c)}
+                    title={compactMode ? 'Espandi workspace' : 'Riduci a pannello laterale compatto'}
+                  >
+                    {compactMode ? <Maximize2 size={15} /> : <Minimize2 size={15} />}
+                  </button>
+
                   <button
                     type="button"
                     className="icon-btn"
-                    style={{ width: '34px', height: '34px' }}
+                    style={{ width: '36px', height: '36px' }}
                     onClick={() => {
                       void logoutOwner();
-                      showDevToast('Anteprima Visitatore attiva (premi Ctrl+Shift+E o #/admin per rientrare).');
+                      showDevToast('Anteprima Visitatore attiva (premi Ctrl+Shift+E o #/admin per rientrare).', 'info');
                     }}
                     title="Blocca Studio / Anteprima Visitatore"
                   >
                     <Lock size={14} />
                   </button>
+
                   <button
                     type="button"
                     className="icon-btn"
-                    style={{ width: '34px', height: '34px' }}
-                    onClick={() => setWide((w) => !w)}
-                    title={wide ? 'Riduci pannello' : 'Espandi pannello'}
-                  >
-                    {wide ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    style={{ width: '34px', height: '34px' }}
+                    style={{ width: '36px', height: '36px' }}
                     onClick={() => setEditorOpen(false)}
                     aria-label="Chiudi Owner Studio"
                   >
                     <X size={16} />
                   </button>
                 </div>
+              </header>
+
+              {/* Mobile / Compact Horizontal Pill Nav Rail */}
+              <nav className="dev-ws-mobile-nav" aria-label="Sezioni Owner Studio">
+                {STUDIO_NAV_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  const badge = getBadgeForTab(item.id);
+                  const active = editorTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`dev-ws-mob-pill ${active ? 'active' : ''}`}
+                      onClick={() => setEditorTab(item.id)}
+                    >
+                      <Icon size={14} />
+                      <span>{item.shortLabel}</span>
+                      {badge && <span className={`dev-ws-nav-badge ${badge === 'OFF' ? 'warn' : ''}`}>{badge}</span>}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {/* 2-Column Body: Desktop Sidebar + Scrollable Content Pane */}
+              <div className="dev-ws-main">
+                {/* Desktop Left Sidebar */}
+                <aside className="dev-ws-sidebar" aria-label="Menu laterale Studio">
+                  {NAV_GROUPS.map((group) => (
+                    <div key={group.id} className="dev-ws-nav-group">
+                      <div className="dev-ws-nav-group-label font-mono">{group.label}</div>
+                      {STUDIO_NAV_ITEMS.filter((i) => i.group === group.id).map((item) => {
+                        const Icon = item.icon;
+                        const badge = getBadgeForTab(item.id);
+                        const active = editorTab === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className={`dev-ws-nav-item ${active ? 'active' : ''}`}
+                            onClick={() => setEditorTab(item.id)}
+                          >
+                            <span className="dev-ws-nav-icon">
+                              <Icon size={15} />
+                            </span>
+                            <span className="dev-ws-nav-label">{item.label}</span>
+                            {badge && (
+                              <span className={`dev-ws-nav-badge ${badge === 'OFF' ? 'warn' : ''}`}>{badge}</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </aside>
+
+                {/* Scrollable Workspace Content Area */}
+                <div className="dev-ws-content">
+                  <div className="dev-ws-section-header">
+                    <span className="dev-ws-section-icon">
+                      <ActiveIcon size={18} />
+                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <h3 className="font-display dev-ws-section-title">{activeNav.title}</h3>
+                      <p className="dev-ws-section-sub">{activeNav.subtitle}</p>
+                    </div>
+                  </div>
+
+                  <div className="dev-ws-section-body">
+                    {editorTab === 'home' && <DashboardTab onToast={showDevToast} />}
+                    {editorTab === 'products' && <ProductEditorTab />}
+                    {editorTab === 'categories' && <CategoriesEditorTab onToast={(m) => showDevToast(m, 'success')} />}
+                    {editorTab === 'site' && <ContentSectionsTab />}
+                    {editorTab === 'breeding' && <BreedingGalleryEditorTab />}
+                    {editorTab === 'media' && <MediaManagerTab onToast={showDevToast} />}
+                    {editorTab === 'bot' && (
+                      <div className="dev-form-stack">
+                        <div className="v2-auth-tabs" role="tablist" aria-label="Seleziona Bot">
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={botSubTab === 'chatbot'}
+                            className={`v2-auth-tab ${botSubTab === 'chatbot' ? 'active' : ''}`}
+                            onClick={() => setBotSubTab('chatbot')}
+                          >
+                            Chatbot Araki AI
+                          </button>
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={botSubTab === 'whatsapp'}
+                            className={`v2-auth-tab ${botSubTab === 'whatsapp' ? 'active' : ''}`}
+                            onClick={() => setBotSubTab('whatsapp')}
+                          >
+                            Bot Ordini WA
+                          </button>
+                        </div>
+                        {botSubTab === 'chatbot' ? (
+                          <ChatbotEditorTab onToast={(m) => showDevToast(m, 'success')} />
+                        ) : (
+                          <OrderBotTab onToast={(m) => showDevToast(m, 'success')} />
+                        )}
+                      </div>
+                    )}
+                    {editorTab === 'security' && <SecurityBackupTab onToast={showDevToast} />}
+                  </div>
+                </div>
               </div>
 
-              {/* Action bar */}
-              <div className="dev-studio-actions">
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  style={{ flex: 1, opacity: isSaving || !isDirty ? 0.55 : 1 }}
-                  disabled={isSaving || !isDirty}
-                  onClick={() => void handleSave()}
-                >
-                  <Save size={14} /> {saveCtaLabel}
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-sm ${visualMode ? 'btn-white' : 'btn-outline'}`}
-                  onClick={() => setVisualMode((v) => !v)}
-                  title="Modifica cliccando direttamente sul sito"
-                >
-                  <MousePointerClick size={14} /> {visualMode ? 'Visuale ON' : 'Visuale'}
-                </button>
-                {isDirty && (
+              {/* Inline Save Error Alert right above sticky footer */}
+              {saveError && (
+                <div className="dev-ws-error-strip" role="alert">
+                  <AlertTriangle size={15} style={{ flexShrink: 0 }} />
+                  <span>{saveError}</span>
+                </div>
+              )}
+
+              {/* Always-Accessible Sticky Bottom Publish Bar */}
+              <footer className="dev-ws-footer">
+                <div className="dev-ws-footer-status">
+                  {isSaving ? (
+                    <span className="dev-ws-footer-msg is-saving">
+                      <RefreshCw size={14} className="dev-spin" />
+                      <span>Sincronizzazione su GitHub in corso...</span>
+                    </span>
+                  ) : isDirty ? (
+                    <span className="dev-ws-footer-msg is-dirty">
+                      <span className="dev-status-dot private" />
+                      <span>
+                        <strong>Modifiche non salvate</strong>
+                        {pendingGithubPhotosCount > 0 ? ` (+${pendingGithubPhotosCount} foto pronte)` : ''}
+                      </span>
+                    </span>
+                  ) : lastGithubCommit ? (
+                    <a
+                      href={lastGithubCommit.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="dev-ws-footer-msg is-synced"
+                    >
+                      <Check size={14} color="#34d399" />
+                      <span>
+                        Pubblicato (<code className="font-mono">{lastGithubCommit.shortSha}</code>)
+                      </span>
+                      <ExternalLink size={12} />
+                    </a>
+                  ) : (
+                    <span className="dev-ws-footer-msg is-synced">
+                      <Check size={14} color="#34d399" />
+                      <span>Tutte le modifiche sono salvate</span>
+                    </span>
+                  )}
+                </div>
+
+                <div className="dev-ws-footer-actions">
+                  {isDirty && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm v2-btn-rounded"
+                      disabled={isSaving}
+                      onClick={() => {
+                        if (window.confirm('Ripristinare tutte le modifiche non salvate?')) {
+                          discardChanges();
+                          showDevToast('Modifiche in bozza annullate.', 'info');
+                        }
+                      }}
+                    >
+                      <RotateCcw size={14} /> Annulla
+                    </button>
+                  )}
+
                   <button
                     type="button"
-                    className="btn btn-ghost btn-sm"
-                    title="Annulla modifiche non salvate"
-                    onClick={() => {
-                      if (window.confirm('Ripristinare tutte le modifiche non salvate?')) {
-                        discardChanges();
-                        showDevToast('Modifiche annullate.');
-                      }
-                    }}
+                    className={`btn btn-primary btn-sm v2-btn-rounded dev-ws-publish-btn ${isDirty ? 'is-ready' : ''}`}
+                    disabled={isSaving || !isDirty}
+                    onClick={() => void handleSave()}
                   >
-                    <RotateCcw size={14} />
+                    {isSaving ? <RefreshCw size={14} className="dev-spin" /> : <Save size={14} />}
+                    <span>{saveCtaLabel}</span>
                   </button>
-                )}
-              </div>
-
-              {saveError && (
-                <div className="dev-alert-error" style={{ margin: '0 16px 8px' }}>
-                  {saveError}
                 </div>
-              )}
-
-              {!saveError && lastGithubCommit && (
-                <div
-                  className="dev-alert-success"
-                  style={{ margin: '0 16px 8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}
-                >
-                  <span>
-                    Inviato su GitHub (<code className="font-mono">{lastGithubCommit.shortSha}</code>
-                    {lastGithubCommit.uploadedPhotosCount > 0 ? ` · +${lastGithubCommit.uploadedPhotosCount} foto` : ''})
-                  </span>
-                  <a
-                    href={lastGithubCommit.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="dev-inline-link"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                  >
-                    Commit <ExternalLink size={12} />
-                  </a>
-                </div>
-              )}
-
-              {/* Simplified, Clean 7-Tab Navigation */}
-              <div className="dev-studio-tabs dev-studio-tabs-7" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={editorTab === 'home'}
-                  className={`dev-tab-btn ${editorTab === 'home' ? 'active' : ''}`}
-                  onClick={() => setEditorTab('home')}
-                >
-                  <LayoutDashboard size={14} /> Home
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={editorTab === 'products'}
-                  className={`dev-tab-btn ${editorTab === 'products' ? 'active' : ''}`}
-                  onClick={() => setEditorTab('products')}
-                >
-                  <Package size={14} /> Prodotti
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={editorTab === 'categories'}
-                  className={`dev-tab-btn ${editorTab === 'categories' ? 'active' : ''}`}
-                  onClick={() => setEditorTab('categories')}
-                >
-                  <FolderTree size={14} /> Categorie
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={editorTab === 'site'}
-                  className={`dev-tab-btn ${editorTab === 'site' ? 'active' : ''}`}
-                  onClick={() => setEditorTab('site')}
-                >
-                  <FileText size={14} /> Sito
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={editorTab === 'media'}
-                  className={`dev-tab-btn ${editorTab === 'media' ? 'active' : ''}`}
-                  onClick={() => setEditorTab('media')}
-                >
-                  <ImageIcon size={14} /> Media
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={editorTab === 'bot'}
-                  className={`dev-tab-btn ${editorTab === 'bot' ? 'active' : ''}`}
-                  onClick={() => setEditorTab('bot')}
-                >
-                  <Bot size={14} /> Bot
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={editorTab === 'security'}
-                  className={`dev-tab-btn ${editorTab === 'security' ? 'active' : ''}`}
-                  onClick={() => setEditorTab('security')}
-                >
-                  <ShieldCheck size={14} /> Accesso
-                </button>
-              </div>
-
-              {/* Tab Body */}
-              <div className="dev-studio-body">
-                {editorTab === 'home' && <DashboardTab onToast={showDevToast} />}
-                {editorTab === 'products' && <ProductEditorTab />}
-                {editorTab === 'categories' && <CategoriesEditorTab onToast={showDevToast} />}
-                {editorTab === 'site' && (
-                  <div className="dev-form-stack">
-                    <div className="v2-auth-tabs" role="tablist" aria-label="Sottosezioni Sito">
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={siteSubTab === 'sections'}
-                        className={`v2-auth-tab ${siteSubTab === 'sections' ? 'active' : ''}`}
-                        onClick={() => setSiteSubTab('sections')}
-                      >
-                        Testi, Hero &amp; Fiere
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={siteSubTab === 'breeding'}
-                        className={`v2-auth-tab ${siteSubTab === 'breeding' ? 'active' : ''}`}
-                        onClick={() => setSiteSubTab('breeding')}
-                      >
-                        Riproduttori &amp; Galleria
-                      </button>
-                    </div>
-                    {siteSubTab === 'sections' ? <ContentSectionsTab /> : <BreedingGalleryEditorTab />}
-                  </div>
-                )}
-                {editorTab === 'media' && <MediaManagerTab />}
-                {editorTab === 'bot' && (
-                  <div className="dev-form-stack">
-                    <div className="v2-auth-tabs" role="tablist" aria-label="Seleziona Bot">
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={botSubTab === 'chatbot'}
-                        className={`v2-auth-tab ${botSubTab === 'chatbot' ? 'active' : ''}`}
-                        onClick={() => setBotSubTab('chatbot')}
-                      >
-                        Chatbot Araki AI
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={botSubTab === 'whatsapp'}
-                        className={`v2-auth-tab ${botSubTab === 'whatsapp' ? 'active' : ''}`}
-                        onClick={() => setBotSubTab('whatsapp')}
-                      >
-                        Bot Ordini WA
-                      </button>
-                    </div>
-                    {botSubTab === 'chatbot' ? (
-                      <ChatbotEditorTab onToast={showDevToast} />
-                    ) : (
-                      <OrderBotTab onToast={showDevToast} />
-                    )}
-                  </div>
-                )}
-                {editorTab === 'security' && <SecurityBackupTab onToast={showDevToast} />}
-              </div>
+              </footer>
             </aside>
           )}
 
@@ -1257,11 +1438,17 @@ export const DevEditorStudio: React.FC = () => {
         </>
       )}
 
-      {/* Owner Studio Toast */}
+      {/* Upgraded Visual Feedback Toast */}
       {devToast && (
-        <div className="dev-toast" role="status">
-          <Check size={15} color="#10b981" />
-          <span>{devToast}</span>
+        <div className={`dev-toast tone-${devToast.tone}`} role="status" aria-live="polite">
+          {devToast.tone === 'error' ? (
+            <AlertTriangle size={16} color="#ff6b6b" style={{ flexShrink: 0 }} />
+          ) : devToast.tone === 'info' ? (
+            <Sparkles size={16} color="#fbbf24" style={{ flexShrink: 0 }} />
+          ) : (
+            <Check size={16} color="#34d399" style={{ flexShrink: 0 }} />
+          )}
+          <span>{devToast.text}</span>
         </div>
       )}
     </>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronRight, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, ImagePlus, Plus, Search, Trash2 } from 'lucide-react';
 import type { FairEvent, MacroCategoryId, ReviewItem } from '../../data/catalog';
 import { useSiteContent } from '../../context/SiteContentContext';
 
@@ -7,12 +7,17 @@ interface AccordionProps {
   id: string;
   title: string;
   subtitle?: string;
+  searchQuery?: string;
   openId: string | null;
   onToggle: (id: string) => void;
   children: React.ReactNode;
 }
 
-const Accordion: React.FC<AccordionProps> = ({ id, title, subtitle, openId, onToggle, children }) => {
+const Accordion: React.FC<AccordionProps> = ({ id, title, subtitle, searchQuery, openId, onToggle, children }) => {
+  const q = (searchQuery || '').trim().toLowerCase();
+  if (q && !`${title} ${subtitle || ''} ${id}`.toLowerCase().includes(q)) {
+    return null;
+  }
   const isOpen = openId === id;
   return (
     <div className={`dev-accordion ${isOpen ? 'open' : ''}`}>
@@ -31,6 +36,7 @@ const Accordion: React.FC<AccordionProps> = ({ id, title, subtitle, openId, onTo
 export const ContentSectionsTab: React.FC = () => {
   const { content, setByPath, updateContent, openImagePicker } = useSiteContent();
   const [openSection, setOpenSection] = useState<string | null>('hero');
+  const [sectionSearch, setSectionSearch] = useState('');
   const [newBloodline, setNewBloodline] = useState('');
 
   const toggle = (id: string) => setOpenSection((prev) => (prev === id ? null : id));
@@ -125,9 +131,15 @@ export const ContentSectionsTab: React.FC = () => {
 
   return (
     <div className="dev-form-stack">
-      <div className="dev-hint">
-        Modifica qualunque sezione del sito qui sotto, oppure attiva <strong>Modifica Visuale</strong> per cliccare
-        direttamente sui testi e sulle immagini sulla pagina.
+      <div className="search-input-wrap">
+        <Search size={14} />
+        <input
+          type="search"
+          className="field-input dev-input-sm"
+          placeholder="Filtra sezioni (es. Hero, Fiere, Spedizioni, Chi Siamo, Footer)..."
+          value={sectionSearch}
+          onChange={(e) => setSectionSearch(e.target.value)}
+        />
       </div>
 
       {/* 1. Navbar & Brand */}
@@ -135,6 +147,7 @@ export const ContentSectionsTab: React.FC = () => {
         id="navbar"
         title="Barra Annunci & Brand"
         subtitle="Annuncio top IT/EN, logo, nome e sottotitolo"
+        searchQuery={sectionSearch}
         openId={openSection}
         onToggle={toggle}
       >
@@ -156,6 +169,7 @@ export const ContentSectionsTab: React.FC = () => {
         title="Sezione Hero & Trust Badges"
         subtitle="Sfondo, titoli IT/EN, bottoni e 4 badge fiducia"
         openId={openSection}
+        searchQuery={sectionSearch}
         onToggle={toggle}
       >
         {renderImageField('Immagine Sfondo Hero', 'hero.backgroundImage', content.hero.backgroundImage)}
@@ -202,6 +216,7 @@ export const ContentSectionsTab: React.FC = () => {
         title="Collezioni (Griglia Bento)"
         subtitle="Intestazione e card categorie con immagini"
         openId={openSection}
+        searchQuery={sectionSearch}
         onToggle={toggle}
       >
         {renderTextField('Eyebrow', 'bento.eyebrow', content.bento.eyebrow)}
@@ -244,6 +259,7 @@ export const ContentSectionsTab: React.FC = () => {
         title="Intestazione Catalogo & Banner Substrati"
         subtitle="Titoli catalogo e banner visuale linea bioattiva"
         openId={openSection}
+        searchQuery={sectionSearch}
         onToggle={toggle}
       >
         {renderTextField('Catalogo Eyebrow', 'catalogSection.eyebrow', content.catalogSection.eyebrow)}
@@ -264,6 +280,7 @@ export const ContentSectionsTab: React.FC = () => {
         title="Spedizioni, Tariffe & Protocollo LAG"
         subtitle="Testi informativi, soglie € e finestra termica"
         openId={openSection}
+        searchQuery={sectionSearch}
         onToggle={toggle}
       >
         {renderTextField('Eyebrow', 'shippingSection.eyebrow', content.shippingSection.eyebrow)}
@@ -342,6 +359,7 @@ export const ContentSectionsTab: React.FC = () => {
         title="Chi Siamo, Foto, Pilastri & Linee Genetiche"
         subtitle="Foto fondatore, storia, citazione, 3 principi e badge breeder"
         openId={openSection}
+        searchQuery={sectionSearch}
         onToggle={toggle}
       >
         {renderImageField('Foto Sezione Chi Siamo', 'aboutSection.image', content.aboutSection.image || '/assets/chi-siamo-castro-mantova.jpg')}
@@ -423,6 +441,7 @@ export const ContentSectionsTab: React.FC = () => {
         title={`Calendario Fiere (${content.fairs.length})`}
         subtitle="Aggiungi, modifica o rimuovi date ed eventi"
         openId={openSection}
+        searchQuery={sectionSearch}
         onToggle={toggle}
       >
         {renderTextField('Eyebrow', 'fairsSection.eyebrow', content.fairsSection.eyebrow)}
@@ -479,6 +498,7 @@ export const ContentSectionsTab: React.FC = () => {
         title={`Recensioni Google (${content.reviews.length}) & YouTube`}
         subtitle="Voto, testimonianze clienti e banner YouTube"
         openId={openSection}
+        searchQuery={sectionSearch}
         onToggle={toggle}
       >
         <div className="dev-grid-2">
@@ -546,6 +566,7 @@ export const ContentSectionsTab: React.FC = () => {
         title="Contatti, Social & Footer"
         subtitle="WhatsApp, Email, indirizzo sede, link social e testi footer"
         openId={openSection}
+        searchQuery={sectionSearch}
         onToggle={toggle}
       >
         <div className="dev-grid-2">

@@ -14,7 +14,7 @@ import {
   type PendingGithubPhoto,
 } from '../utils/githubSync';
 
-export type DevEditorTab = 'home' | 'products' | 'categories' | 'site' | 'media' | 'bot' | 'security';
+export type DevEditorTab = 'home' | 'products' | 'categories' | 'site' | 'breeding' | 'media' | 'bot' | 'security';
 
 export interface QuickTextEditRequest {
   path: string;
@@ -145,7 +145,7 @@ const SESSION_TAB_KEY = 'castros_studio_tab';
 const OWNER_TOKEN_KEY = 'castros_owner_session_token';
 const LOCAL_STATIC_DRAFT_KEY = 'castros_static_site_content_override';
 
-const VALID_TABS: DevEditorTab[] = ['home', 'products', 'categories', 'site', 'media', 'bot', 'security'];
+const VALID_TABS: DevEditorTab[] = ['home', 'products', 'categories', 'site', 'breeding', 'media', 'bot', 'security'];
 
 export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const isLocalDev = import.meta.env.DEV;

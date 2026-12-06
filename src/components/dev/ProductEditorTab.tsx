@@ -3,6 +3,8 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  ChevronDown,
+  ChevronRight,
   Copy,
   ImagePlus,
   Pencil,
@@ -105,6 +107,11 @@ export const ProductEditorTab: React.FC = () => {
   const [badgeInput, setBadgeInput] = useState('');
   const [includeCare, setIncludeCare] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
+  const [openSection, setOpenSection] = useState<'basics' | 'media' | 'care' | 'extras' | 'pedigree' | null>('basics');
+
+  const toggleFormSection = (sec: 'basics' | 'media' | 'care' | 'extras' | 'pedigree') => {
+    setOpenSection((prev) => (prev === sec ? null : sec));
+  };
 
   const productCategories = useMemo(
     () =>
@@ -123,6 +130,7 @@ export const ProductEditorTab: React.FC = () => {
       setIncludeCare(true);
       setIsCreatingNew(true);
       setFormError(null);
+      setOpenSection('basics');
       return;
     }
     const found = content.products.find((p) => p.id === editingProductId);
@@ -131,6 +139,7 @@ export const ProductEditorTab: React.FC = () => {
       setIncludeCare(Boolean(found.care));
       setIsCreatingNew(false);
       setFormError(null);
+      setOpenSection('basics');
     }
   }, [editingProductId, content.products, content.categories]);
 
@@ -380,12 +389,25 @@ export const ProductEditorTab: React.FC = () => {
     });
   };
 
-  // FORM VIEW (Create or Edit Product)
+  // FORM VIEW (Create or Edit Product — Compact Collapsible Sections)
   if (draft) {
+    const showPedigreeSection =
+      draft.macroCategory === 'rettili' ||
+      draft.category === 'ciliatus' ||
+      draft.category === 'chahoua' ||
+      draft.category === 'leopardini' ||
+      draft.category === 'lugubris' ||
+      Boolean(draft.pedigree);
+    const totalPhotos = (draft.image ? 1 : 0) + (draft.gallery?.length ?? 0);
+    const filledPedigreeCount = PEDIGREE_SLOTS.filter((s) => {
+      const n = draft.pedigree?.[s.key];
+      return Boolean(n && (n.name || n.morph || n.image));
+    }).length;
+
     return (
       <form className="dev-form-stack" onSubmit={handleCreateSubmit}>
-        <div className="dev-sub-bar">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={closeForm}>
+        <div className="dev-sub-bar dev-product-edit-bar">
+          <button type="button" className="btn btn-outline btn-sm v2-btn-rounded" onClick={closeForm}>
             <ArrowLeft size={14} /> Lista Prodotti
           </button>
           <div style={{ display: 'flex', gap: '6px' }}>
@@ -393,7 +415,7 @@ export const ProductEditorTab: React.FC = () => {
               <>
                 <button
                   type="button"
-                  className="btn btn-ghost btn-sm"
+                  className="btn btn-ghost btn-sm v2-btn-rounded"
                   onClick={() => handleDuplicate(draft)}
                   title="Duplica prodotto"
                 >
@@ -401,7 +423,7 @@ export const ProductEditorTab: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-ghost btn-sm dev-btn-danger"
+                  className="btn btn-ghost btn-sm v2-btn-rounded dev-btn-danger"
                   onClick={() => handleDelete(draft)}
                   title="Elimina prodotto"
                 >
@@ -412,601 +434,683 @@ export const ProductEditorTab: React.FC = () => {
           </div>
         </div>
 
-        <div className="dev-section-card">
-          <div className="dev-card-title">
-            {isCreatingNew ? 'Nuovo Prodotto nel Catalogo' : `Modifica Live: ${draft.name || draft.id}`}
-          </div>
-          {!isCreatingNew && (
-            <div className="dev-hint">
-              Ogni modifica aggiorna subito il catalogo in tempo reale. Ricorda di cliccare &ldquo;Salva su File&rdquo; in alto per renderla permanente.
+        {/* Compact Live Summary Header */}
+        <div className="dev-section-card dev-product-summary-card">
+          <img
+            src={draft.image || '/assets/logo-new.png'}
+            alt={draft.name || 'Nuovo prodotto'}
+            className="dev-product-summary-thumb"
+          />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="dev-product-summary-title">
+              {isCreatingNew ? 'Nuovo Prodotto nel Catalogo' : draft.name || draft.id}
             </div>
-          )}
-
-          {formError && <div className="dev-alert-error">{formError}</div>}
-
-          {/* Image picker preview */}
-          <div className="dev-image-field">
-            <img src={draft.image || '/assets/logo.png'} alt={draft.name} className="dev-image-preview" />
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() =>
-                  openImagePicker({
-                    label: `Foto Prodotto: ${draft.name || 'Nuovo Prodotto'}`,
-                    currentUrl: draft.image,
-                    onSelect: (newUrl) => updateDraft({ image: newUrl }),
-                  })
-                }
-              >
-                <ImagePlus size={14} /> Carica / Scegli Immagine
-              </button>
-              <input
-                type="text"
-                className="field-input dev-input-sm"
-                placeholder="/assets/products/..."
-                value={draft.image}
-                onChange={(e) => updateDraft({ image: e.target.value })}
-              />
-            </div>
-          </div>
-
-          {/* Multi-photo Product Gallery (Carousel) */}
-          <div className="dev-field" style={{ marginTop: '6px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-              <label className="dev-label" style={{ margin: 0 }}>
-                Galleria Foto Carosello ({(draft.gallery ?? []).length} extra)
-              </label>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                style={{ padding: '4px 10px', fontSize: '0.74rem' }}
-                onClick={() =>
-                  openImagePicker({
-                    label: `Aggiungi Foto al Carosello: ${draft.name || 'Prodotto'}`,
-                    currentUrl: draft.image,
-                    onSelect: (newUrl) => {
-                      const prev = draft.gallery ?? [];
-                      if (!prev.includes(newUrl) && newUrl !== draft.image) {
-                        updateDraft({ gallery: [...prev, newUrl] });
-                      }
-                    },
-                  })
-                }
-              >
-                <Plus size={12} /> Aggiungi Foto
-              </button>
-            </div>
-            {(draft.gallery ?? []).length > 0 ? (
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                {(draft.gallery ?? []).map((url, idx) => (
-                  <div key={`${url}-${idx}`} style={{ position: 'relative', width: '58px', height: '58px' }}>
-                    <img
-                      src={url}
-                      alt={`Foto ${idx + 2}`}
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        borderRadius: '8px',
-                        border: '1px solid rgba(255,255,255,0.14)',
-                      }}
-                    />
-                    <button
-                      type="button"
-                      aria-label="Rimuovi foto"
-                      onClick={() =>
-                        updateDraft({
-                          gallery: (draft.gallery ?? []).filter((_, i) => i !== idx),
-                        })
-                      }
-                      style={{
-                        position: 'absolute',
-                        top: '-6px',
-                        right: '-6px',
-                        width: '20px',
-                        height: '20px',
-                        borderRadius: '999px',
-                        background: 'var(--crimson)',
-                        border: '1px solid #fff',
-                        color: '#fff',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        padding: 0,
-                      }}
-                    >
-                      <X size={11} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="dev-hint" style={{ margin: 0 }}>
-                Opzionale: aggiungi altre foto dell&apos;esemplare per attivare il carosello nella scheda prodotto e a schermo intero.
-              </div>
-            )}
-          </div>
-
-          <div className="dev-field">
-            <label className="dev-label">Nome Prodotto *</label>
-            <input
-              type="text"
-              required
-              className="field-input dev-input-sm"
-              placeholder="es. Rhacodactylus auriculatus Orange Blotch 2026"
-              value={draft.name}
-              onChange={(e) =>
-                updateDraft({
-                  name: e.target.value,
-                  ...(isCreatingNew ? { slug: slugify(e.target.value) } : {}),
-                })
-              }
-            />
-          </div>
-
-          <div className="dev-field">
-            <label className="dev-label">Nome Scientifico / Sottotitolo</label>
-            <input
-              type="text"
-              className="field-input dev-input-sm"
-              placeholder="es. Rhacodactylus auriculatus"
-              value={draft.scientificName}
-              onChange={(e) => updateDraft({ scientificName: e.target.value })}
-            />
-          </div>
-
-          <div className="dev-grid-2">
-            <div className="dev-field">
-              <label className="dev-label">Sottocategoria (Macro → Sottocategoria)</label>
-              <select
-                className="field-select dev-input-sm"
-                value={draft.category}
-                onChange={(e) => {
-                  const catId = e.target.value as ProductCategory;
-                  const catObj = productCategories.find((c) => c.id === catId);
-                  const isVert = catObj?.macroId === 'rettili' || catId === 'poecilidi';
-                  updateDraft({
-                    macroCategory: catObj?.macroId ?? draft.macroCategory,
-                    category: catId,
-                    categoryLabel: catObj?.label ?? draft.categoryLabel,
-                    ...(isCreatingNew ? { isVertebrate: isVert, shippable: !isVert } : {}),
-                  });
-                }}
-              >
-                {content.macroCategories.map((macro) => {
-                  const subs = productCategories.filter((c) => c.macroId === macro.id);
-                  if (subs.length === 0) return null;
-                  return (
-                    <optgroup key={macro.id} label={macro.label}>
-                      {subs.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {macro.label} → {c.label}
-                        </option>
-                      ))}
-                    </optgroup>
-                  );
-                })}
-              </select>
-            </div>
-
-            <div className="dev-field">
-              <label className="dev-label">Stato Disponibilità</label>
-              <select
-                className="field-select dev-input-sm"
-                value={draft.status}
-                onChange={(e) => updateDraft({ status: e.target.value as Product['status'] })}
-              >
-                <option value="available">Disponibile</option>
-                <option value="preorder">Pre-ordine</option>
-                <option value="incoming">In arrivo</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="dev-grid-2">
-            <div className="dev-field">
-              <label className="dev-label">Prezzo (€) *</label>
-              <input
-                type="number"
-                step="0.5"
-                min="0"
-                className="field-input dev-input-sm"
-                value={draft.price}
-                onChange={(e) => updateDraft({ price: parseFloat(e.target.value) || 0 })}
-              />
-            </div>
-
-            <div className="dev-field">
-              <label className="dev-label">Prezzo Barrato / Vecchio (€)</label>
-              <input
-                type="number"
-                step="0.5"
-                min="0"
-                className="field-input dev-input-sm"
-                placeholder="Opzionale"
-                value={draft.compareAtPrice ?? ''}
-                onChange={(e) =>
-                  updateDraft({
-                    compareAtPrice: e.target.value ? parseFloat(e.target.value) : undefined,
-                  })
-                }
-              />
-            </div>
-          </div>
-
-          <div className="dev-check-row">
-            <label className="dev-check">
-              <input
-                type="checkbox"
-                checked={Boolean(draft.featured)}
-                onChange={(e) => updateDraft({ featured: e.target.checked })}
-              />
-              <span>In Evidenza (Featured)</span>
-            </label>
-            <label className="dev-check">
-              <input
-                type="checkbox"
-                checked={draft.isVertebrate}
-                onChange={(e) => updateDraft({ isVertebrate: e.target.checked, shippable: !e.target.checked })}
-              />
-              <span>Vertebrato (Solo Ritiro/Fiera)</span>
-            </label>
-            <label className="dev-check">
-              <input
-                type="checkbox"
-                checked={draft.shippable}
-                onChange={(e) => updateDraft({ shippable: e.target.checked })}
-              />
-              <span>Spedibile 24/48h</span>
-            </label>
-          </div>
-
-          <div className="dev-field">
-            <label className="dev-label">Descrizione Breve (Card Catalogo)</label>
-            <textarea
-              rows={2}
-              className="dev-textarea"
-              placeholder="Breve riassunto visibile nella card..."
-              value={draft.shortDescription}
-              onChange={(e) => updateDraft({ shortDescription: e.target.value })}
-            />
-          </div>
-
-          <div className="dev-field">
-            <label className="dev-label">Descrizione Completa (Scheda Prodotto)</label>
-            <textarea
-              rows={4}
-              className="dev-textarea"
-              placeholder="Descrizione dettagliata, dieta, note di consegna..."
-              value={draft.description}
-              onChange={(e) => updateDraft({ description: e.target.value })}
-            />
-          </div>
-
-          <div className="dev-field">
-            <label className="dev-label">Genetica / Linea (Opzionale)</label>
-            <input
-              type="text"
-              className="field-input dev-input-sm"
-              placeholder="es. Ferdinand Zuurmond Bloodline..."
-              value={draft.lineage ?? ''}
-              onChange={(e) => updateDraft({ lineage: e.target.value })}
-            />
-          </div>
-        </div>
-
-        {/* Pedigree Tree Editor (for Reptiles or any specimen with pedigree) */}
-        {(draft.macroCategory === 'rettili' ||
-          draft.category === 'ciliatus' ||
-          draft.category === 'chahoua' ||
-          draft.category === 'leopardini' ||
-          draft.category === 'lugubris' ||
-          Boolean(draft.pedigree)) && (
-          <div className="dev-section-card">
-            <div className="dev-card-title">Albero Genealogico (Pedigree Completo)</div>
-            <div className="dev-hint">
-              Carica le foto di genitori e nonni direttamente dal PC. Lascia vuoto il campo immagine per mostrare lo spazio segnaposto.
-            </div>
-            <div className="dev-grid-2">
-              <div className="dev-field">
-                <label className="dev-label">Codice Esemplare</label>
-                <input
-                  type="text"
-                  className="field-input dev-input-sm"
-                  placeholder="es. BxC04-25"
-                  value={draft.pedigree?.code ?? ''}
-                  onChange={(e) => updatePedigreeField({ code: e.target.value })}
-                />
-              </div>
-              <div className="dev-field" style={{ justifyContent: 'flex-end' }}>
-                <label className="dev-check" style={{ marginTop: '18px' }}>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(draft.pedigree?.isParthenogenetic)}
-                    onChange={(e) => updatePedigreeField({ isParthenogenetic: e.target.checked })}
-                  />
-                  <span>Specie Partenogenetica</span>
-                </label>
-              </div>
-            </div>
-            <div className="dev-field">
-              <label className="dev-label">Nota Generazioni / Linea</label>
-              <input
-                type="text"
-                className="field-input dev-input-sm"
-                placeholder="es. 3 Generazioni Tracciate · Linea Zuurmond"
-                value={draft.pedigree?.generationNote ?? ''}
-                onChange={(e) => updatePedigreeField({ generationNote: e.target.value })}
-              />
-            </div>
-
-            {PEDIGREE_SLOTS.filter(
-              (s) => !draft.pedigree?.isParthenogenetic || s.key === 'dame' || s.key === 'maternalGranddame',
-            ).map((slot) => {
-              const node = draft.pedigree?.[slot.key];
-              return (
-                <div key={slot.key} className="dev-sub-card">
-                  <div className="dev-card-title">{slot.label}</div>
-                  <div className="dev-image-field">
-                    {node?.image ? (
-                      <img src={node.image} alt={slot.label} className="dev-image-preview" />
-                    ) : (
-                      <div className="dev-image-preview dev-image-empty">
-                        <ImagePlus size={16} />
-                      </div>
-                    )}
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        onClick={() =>
-                          openImagePicker({
-                            label: `${draft.name || 'Rettile'} — ${slot.label}`,
-                            currentUrl: node?.image ?? '',
-                            onSelect: (newUrl) => updatePedigreeAncestor(slot.key, slot.sex, { image: newUrl }),
-                          })
-                        }
-                      >
-                        <ImagePlus size={13} /> {node?.image ? 'Cambia Foto' : 'Carica Foto'}
-                      </button>
-                      <input
-                        type="text"
-                        className="field-input dev-input-sm"
-                        placeholder="URL foto (opzionale)"
-                        value={node?.image ?? ''}
-                        onChange={(e) => updatePedigreeAncestor(slot.key, slot.sex, { image: e.target.value })}
-                      />
-                    </div>
-                  </div>
-                  <div className="dev-grid-2">
-                    <div className="dev-field">
-                      <label className="dev-label">Nome / Codice</label>
-                      <input
-                        type="text"
-                        className="field-input dev-input-sm"
-                        value={node?.name ?? ''}
-                        onChange={(e) => updatePedigreeAncestor(slot.key, slot.sex, { name: e.target.value })}
-                      />
-                    </div>
-                    <div className="dev-field">
-                      <label className="dev-label">Anno CB</label>
-                      <input
-                        type="text"
-                        className="field-input dev-input-sm"
-                        placeholder="es. CB 2021"
-                        value={node?.year ?? ''}
-                        onChange={(e) => updatePedigreeAncestor(slot.key, slot.sex, { year: e.target.value })}
-                      />
-                    </div>
-                  </div>
-                  <div className="dev-field">
-                    <label className="dev-label">Morph / Linea</label>
-                    <input
-                      type="text"
-                      className="field-input dev-input-sm"
-                      value={node?.morph ?? ''}
-                      onChange={(e) => updatePedigreeAncestor(slot.key, slot.sex, { morph: e.target.value })}
-                    />
-                  </div>
-                  <div className="dev-field">
-                    <label className="dev-label">Note (Opzionale)</label>
-                    <input
-                      type="text"
-                      className="field-input dev-input-sm"
-                      value={node?.notes ?? ''}
-                      onChange={(e) => updatePedigreeAncestor(slot.key, slot.sex, { notes: e.target.value })}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Badges */}
-        <div className="dev-section-card">
-          <div className="dev-card-title">Badge &amp; Etichette</div>
-          <div className="dev-badge-list">
-            {draft.badges.map((b) => (
-              <span key={b} className="dev-tag-chip">
-                {b}
-                <button type="button" onClick={() => removeBadge(b)} aria-label={`Rimuovi ${b}`}>
-                  <X size={11} />
-                </button>
+            <div className="dev-product-summary-meta">
+              <span>{draft.categoryLabel}</span>
+              <span>•</span>
+              <span className="font-mono" style={{ color: 'var(--crimson-text)', fontWeight: 700 }}>
+                €{draft.price.toFixed(2).replace('.', ',')}
               </span>
-            ))}
-          </div>
-          <div style={{ display: 'flex', gap: '6px' }}>
-            <input
-              type="text"
-              className="field-input dev-input-sm"
-              style={{ flex: 1 }}
-              placeholder="Aggiungi badge personalizzato..."
-              value={badgeInput}
-              onChange={(e) => setBadgeInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  addBadge(badgeInput);
-                }
-              }}
-            />
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => addBadge(badgeInput)}>
-              <Plus size={14} /> Aggiungi
-            </button>
-          </div>
-          <div className="dev-preset-badges">
-            {PRESET_BADGES.map((pb) => (
-              <button
-                key={pb}
-                type="button"
-                className="dev-preset-pill"
-                onClick={() => addBadge(pb)}
-              >
-                + {pb}
-              </button>
-            ))}
+              {!isCreatingNew && (
+                <>
+                  <span>•</span>
+                  <span style={{ color: '#34d399' }}>Anteprima live attiva</span>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Care specs */}
-        <div className="dev-section-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div className="dev-card-title" style={{ margin: 0 }}>Parametri di Allevamento</div>
-            <label className="dev-check">
-              <input
-                type="checkbox"
-                checked={includeCare}
-                onChange={(e) => handleToggleCare(e.target.checked)}
-              />
-              <span>Mostra scheda care</span>
-            </label>
-          </div>
+        {formError && <div className="dev-alert-error">{formError}</div>}
 
-          {includeCare && draft.care && (
-            <div className="dev-grid-2" style={{ marginTop: '8px' }}>
+        {/* 1. BASICS: Name, Category, Price, Flags, Descriptions */}
+        <div className={`dev-accordion ${openSection === 'basics' ? 'open' : ''}`}>
+          <button type="button" className="dev-accordion-head" onClick={() => toggleFormSection('basics')}>
+            <div>
+              <div className="dev-accordion-title">1. Info Principali, Prezzo &amp; Descrizione</div>
+              <div className="dev-accordion-sub">
+                Nome, categoria, prezzo €{draft.price.toFixed(2).replace('.', ',')}, stato e testi
+              </div>
+            </div>
+            {openSection === 'basics' ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+          </button>
+          {openSection === 'basics' && (
+            <div className="dev-accordion-body">
               <div className="dev-field">
-                <label className="dev-label">Temperatura</label>
+                <label className="dev-label">Nome Prodotto *</label>
                 <input
                   type="text"
+                  required
                   className="field-input dev-input-sm"
-                  value={draft.care.temp}
-                  onChange={(e) => updateDraft({ care: { ...draft.care!, temp: e.target.value } })}
-                />
-              </div>
-              <div className="dev-field">
-                <label className="dev-label">Umidità</label>
-                <input
-                  type="text"
-                  className="field-input dev-input-sm"
-                  value={draft.care.humidity}
-                  onChange={(e) => updateDraft({ care: { ...draft.care!, humidity: e.target.value } })}
-                />
-              </div>
-              <div className="dev-field">
-                <label className="dev-label">Dimensioni Adulto (cm)</label>
-                <input
-                  type="text"
-                  className="field-input dev-input-sm"
-                  placeholder="es. 20 – 24 cm"
-                  value={draft.care.adultSize ?? ''}
-                  onChange={(e) => updateDraft({ care: { ...draft.care!, adultSize: e.target.value } })}
-                />
-              </div>
-              <div className="dev-field">
-                <label className="dev-label">Terrario / Box Min.</label>
-                <input
-                  type="text"
-                  className="field-input dev-input-sm"
-                  placeholder="es. 45×45×60 cm"
-                  value={draft.care.terrariumSize ?? ''}
-                  onChange={(e) => updateDraft({ care: { ...draft.care!, terrariumSize: e.target.value } })}
-                />
-              </div>
-              <div className="dev-field">
-                <label className="dev-label">Difficoltà</label>
-                <select
-                  className="field-select dev-input-sm"
-                  value={draft.care.difficulty}
+                  placeholder="es. Rhacodactylus auriculatus Orange Blotch 2026"
+                  value={draft.name}
                   onChange={(e) =>
                     updateDraft({
-                      care: {
-                        ...draft.care!,
-                        difficulty: e.target.value as 'Principiante' | 'Intermedio' | 'Esperto',
-                      },
+                      name: e.target.value,
+                      ...(isCreatingNew ? { slug: slugify(e.target.value) } : {}),
                     })
                   }
-                >
-                  <option value="Principiante">Principiante</option>
-                  <option value="Intermedio">Intermedio</option>
-                  <option value="Esperto">Esperto</option>
-                </select>
+                />
               </div>
+
               <div className="dev-field">
-                <label className="dev-label">Habitat</label>
+                <label className="dev-label">Nome Scientifico / Sottotitolo</label>
                 <input
                   type="text"
                   className="field-input dev-input-sm"
-                  value={draft.care.habitat}
-                  onChange={(e) => updateDraft({ care: { ...draft.care!, habitat: e.target.value } })}
+                  placeholder="es. Rhacodactylus auriculatus"
+                  value={draft.scientificName}
+                  onChange={(e) => updateDraft({ scientificName: e.target.value })}
                 />
               </div>
-            </div>
-          )}
-        </div>
 
-        {/* Variants */}
-        <div className="dev-section-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div className="dev-card-title" style={{ margin: 0 }}>Varianti / Formati (Opzionale)</div>
-            <button type="button" className="btn btn-outline btn-sm" onClick={addVariant}>
-              <Plus size={13} /> Aggiungi Variante
-            </button>
-          </div>
+              <div className="dev-grid-2">
+                <div className="dev-field">
+                  <label className="dev-label">Sottocategoria (Macro → Sottocategoria)</label>
+                  <select
+                    className="field-select dev-input-sm"
+                    value={draft.category}
+                    onChange={(e) => {
+                      const catId = e.target.value as ProductCategory;
+                      const catObj = productCategories.find((c) => c.id === catId);
+                      const isVert = catObj?.macroId === 'rettili' || catId === 'poecilidi';
+                      updateDraft({
+                        macroCategory: catObj?.macroId ?? draft.macroCategory,
+                        category: catId,
+                        categoryLabel: catObj?.label ?? draft.categoryLabel,
+                        ...(isCreatingNew ? { isVertebrate: isVert, shippable: !isVert } : {}),
+                      });
+                    }}
+                  >
+                    {content.macroCategories.map((macro) => {
+                      const subs = productCategories.filter((c) => c.macroId === macro.id);
+                      if (subs.length === 0) return null;
+                      return (
+                        <optgroup key={macro.id} label={macro.label}>
+                          {subs.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {macro.label} → {c.label}
+                            </option>
+                          ))}
+                        </optgroup>
+                      );
+                    })}
+                  </select>
+                </div>
 
-          {(draft.variants ?? []).length === 0 ? (
-            <div className="dev-hint">Nessuna variante configurata: verrà usato il prezzo base singolo.</div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
-              {(draft.variants ?? []).map((v, idx) => (
-                <div key={v.id} className="dev-variant-row">
-                  <input
-                    type="text"
-                    className="field-input dev-input-sm"
-                    style={{ flex: 2 }}
-                    placeholder="Etichetta es. 3 Esemplari"
-                    value={v.label}
-                    onChange={(e) => updateVariant(idx, { label: e.target.value })}
-                  />
+                <div className="dev-field">
+                  <label className="dev-label">Stato Disponibilità</label>
+                  <select
+                    className="field-select dev-input-sm"
+                    value={draft.status}
+                    onChange={(e) => updateDraft({ status: e.target.value as Product['status'] })}
+                  >
+                    <option value="available">Disponibile</option>
+                    <option value="preorder">Pre-ordine</option>
+                    <option value="incoming">In arrivo</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="dev-grid-2">
+                <div className="dev-field">
+                  <label className="dev-label">Prezzo (€) *</label>
                   <input
                     type="number"
                     step="0.5"
                     min="0"
                     className="field-input dev-input-sm"
-                    style={{ width: '90px' }}
-                    placeholder="€"
-                    value={v.price}
-                    onChange={(e) => updateVariant(idx, { price: parseFloat(e.target.value) || 0 })}
+                    value={draft.price}
+                    onChange={(e) => updateDraft({ price: parseFloat(e.target.value) || 0 })}
                   />
-                  <button
-                    type="button"
-                    className="icon-btn dev-btn-danger"
-                    style={{ width: '34px', height: '34px' }}
-                    onClick={() => removeVariant(idx)}
-                    aria-label="Rimuovi variante"
-                  >
-                    <Trash2 size={14} />
-                  </button>
                 </div>
-              ))}
+
+                <div className="dev-field">
+                  <label className="dev-label">Prezzo Barrato / Vecchio (€)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    className="field-input dev-input-sm"
+                    placeholder="Opzionale"
+                    value={draft.compareAtPrice ?? ''}
+                    onChange={(e) =>
+                      updateDraft({
+                        compareAtPrice: e.target.value ? parseFloat(e.target.value) : undefined,
+                      })
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="dev-check-row">
+                <label className="dev-check">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(draft.featured)}
+                    onChange={(e) => updateDraft({ featured: e.target.checked })}
+                  />
+                  <span>In Evidenza (Featured)</span>
+                </label>
+                <label className="dev-check">
+                  <input
+                    type="checkbox"
+                    checked={draft.isVertebrate}
+                    onChange={(e) => updateDraft({ isVertebrate: e.target.checked, shippable: !e.target.checked })}
+                  />
+                  <span>Vertebrato (Solo Ritiro/Fiera)</span>
+                </label>
+                <label className="dev-check">
+                  <input
+                    type="checkbox"
+                    checked={draft.shippable}
+                    onChange={(e) => updateDraft({ shippable: e.target.checked })}
+                  />
+                  <span>Spedibile 24/48h</span>
+                </label>
+              </div>
+
+              <div className="dev-field">
+                <label className="dev-label">Descrizione Breve (Card Catalogo)</label>
+                <textarea
+                  rows={2}
+                  className="dev-textarea"
+                  placeholder="Breve riassunto visibile nella card..."
+                  value={draft.shortDescription}
+                  onChange={(e) => updateDraft({ shortDescription: e.target.value })}
+                />
+              </div>
+
+              <div className="dev-field">
+                <label className="dev-label">Descrizione Completa (Scheda Prodotto)</label>
+                <textarea
+                  rows={4}
+                  className="dev-textarea"
+                  placeholder="Descrizione dettagliata, dieta, note di consegna..."
+                  value={draft.description}
+                  onChange={(e) => updateDraft({ description: e.target.value })}
+                />
+              </div>
+
+              <div className="dev-field">
+                <label className="dev-label">Genetica / Linea (Opzionale)</label>
+                <input
+                  type="text"
+                  className="field-input dev-input-sm"
+                  placeholder="es. Ferdinand Zuurmond Bloodline..."
+                  value={draft.lineage ?? ''}
+                  onChange={(e) => updateDraft({ lineage: e.target.value })}
+                />
+              </div>
             </div>
           )}
         </div>
 
+        {/* 2. MEDIA: Main Image & Multi-Photo Carousel */}
+        <div className={`dev-accordion ${openSection === 'media' ? 'open' : ''}`}>
+          <button type="button" className="dev-accordion-head" onClick={() => toggleFormSection('media')}>
+            <div>
+              <div className="dev-accordion-title">2. Foto Principale &amp; Galleria Carosello</div>
+              <div className="dev-accordion-sub">
+                {totalPhotos} {totalPhotos === 1 ? 'foto attiva' : 'foto attive'} nella scheda prodotto
+              </div>
+            </div>
+            {openSection === 'media' ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+          </button>
+          {openSection === 'media' && (
+            <div className="dev-accordion-body">
+              <div className="dev-image-field">
+                <img src={draft.image || '/assets/logo-new.png'} alt={draft.name} className="dev-image-preview" />
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm v2-btn-rounded"
+                    onClick={() =>
+                      openImagePicker({
+                        label: `Foto Prodotto: ${draft.name || 'Nuovo Prodotto'}`,
+                        currentUrl: draft.image,
+                        onSelect: (newUrl) => updateDraft({ image: newUrl }),
+                      })
+                    }
+                  >
+                    <ImagePlus size={14} /> Carica / Scegli Immagine Principale
+                  </button>
+                  <input
+                    type="text"
+                    className="field-input dev-input-sm"
+                    placeholder="/assets/products/..."
+                    value={draft.image}
+                    onChange={(e) => updateDraft({ image: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="dev-field" style={{ marginTop: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                  <label className="dev-label" style={{ margin: 0 }}>
+                    Galleria Foto Carosello ({(draft.gallery ?? []).length} extra)
+                  </label>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm v2-btn-rounded"
+                    style={{ padding: '4px 10px', fontSize: '0.74rem' }}
+                    onClick={() =>
+                      openImagePicker({
+                        label: `Aggiungi Foto al Carosello: ${draft.name || 'Prodotto'}`,
+                        currentUrl: draft.image,
+                        onSelect: (newUrl) => {
+                          const prev = draft.gallery ?? [];
+                          if (!prev.includes(newUrl) && newUrl !== draft.image) {
+                            updateDraft({ gallery: [...prev, newUrl] });
+                          }
+                        },
+                      })
+                    }
+                  >
+                    <Plus size={12} /> Aggiungi Foto
+                  </button>
+                </div>
+                {(draft.gallery ?? []).length > 0 ? (
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    {(draft.gallery ?? []).map((url, idx) => (
+                      <div key={`${url}-${idx}`} style={{ position: 'relative', width: '62px', height: '62px' }}>
+                        <img
+                          src={url}
+                          alt={`Foto ${idx + 2}`}
+                          loading="lazy"
+                          decoding="async"
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                            borderRadius: '10px',
+                            border: '1px solid rgba(255,255,255,0.16)',
+                          }}
+                        />
+                        <button
+                          type="button"
+                          aria-label="Rimuovi foto"
+                          onClick={() =>
+                            updateDraft({
+                              gallery: (draft.gallery ?? []).filter((_, i) => i !== idx),
+                            })
+                          }
+                          style={{
+                            position: 'absolute',
+                            top: '-6px',
+                            right: '-6px',
+                            width: '20px',
+                            height: '20px',
+                            borderRadius: '999px',
+                            background: 'var(--crimson)',
+                            border: '1px solid #fff',
+                            color: '#fff',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            padding: 0,
+                          }}
+                        >
+                          <X size={11} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="dev-hint" style={{ margin: 0 }}>
+                    Opzionale: aggiungi altre foto dell&apos;esemplare per attivare il carosello nella scheda prodotto.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 3. CARE SPECS */}
+        <div className={`dev-accordion ${openSection === 'care' ? 'open' : ''}`}>
+          <button type="button" className="dev-accordion-head" onClick={() => toggleFormSection('care')}>
+            <div>
+              <div className="dev-accordion-title">3. Parametri di Allevamento / Cura</div>
+              <div className="dev-accordion-sub">
+                {includeCare && draft.care
+                  ? `${draft.care.difficulty} · ${draft.care.temp} · ${draft.care.humidity}`
+                  : 'Scheda stabulazione disattivata'}
+              </div>
+            </div>
+            {openSection === 'care' ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+          </button>
+          {openSection === 'care' && (
+            <div className="dev-accordion-body">
+              <label className="dev-check" style={{ marginBottom: '8px' }}>
+                <input
+                  type="checkbox"
+                  checked={includeCare}
+                  onChange={(e) => handleToggleCare(e.target.checked)}
+                />
+                <span>Mostra scheda stabulazione / care sul sito</span>
+              </label>
+
+              {includeCare && draft.care && (
+                <div className="dev-grid-2">
+                  <div className="dev-field">
+                    <label className="dev-label">Temperatura</label>
+                    <input
+                      type="text"
+                      className="field-input dev-input-sm"
+                      value={draft.care.temp}
+                      onChange={(e) => updateDraft({ care: { ...draft.care!, temp: e.target.value } })}
+                    />
+                  </div>
+                  <div className="dev-field">
+                    <label className="dev-label">Umidità</label>
+                    <input
+                      type="text"
+                      className="field-input dev-input-sm"
+                      value={draft.care.humidity}
+                      onChange={(e) => updateDraft({ care: { ...draft.care!, humidity: e.target.value } })}
+                    />
+                  </div>
+                  <div className="dev-field">
+                    <label className="dev-label">Dimensioni Adulto (cm)</label>
+                    <input
+                      type="text"
+                      className="field-input dev-input-sm"
+                      placeholder="es. 20 – 24 cm"
+                      value={draft.care.adultSize ?? ''}
+                      onChange={(e) => updateDraft({ care: { ...draft.care!, adultSize: e.target.value } })}
+                    />
+                  </div>
+                  <div className="dev-field">
+                    <label className="dev-label">Terrario / Box Min.</label>
+                    <input
+                      type="text"
+                      className="field-input dev-input-sm"
+                      placeholder="es. 45×45×60 cm"
+                      value={draft.care.terrariumSize ?? ''}
+                      onChange={(e) => updateDraft({ care: { ...draft.care!, terrariumSize: e.target.value } })}
+                    />
+                  </div>
+                  <div className="dev-field">
+                    <label className="dev-label">Difficoltà</label>
+                    <select
+                      className="field-select dev-input-sm"
+                      value={draft.care.difficulty}
+                      onChange={(e) =>
+                        updateDraft({
+                          care: {
+                            ...draft.care!,
+                            difficulty: e.target.value as 'Principiante' | 'Intermedio' | 'Esperto',
+                          },
+                        })
+                      }
+                    >
+                      <option value="Principiante">Principiante</option>
+                      <option value="Intermedio">Intermedio</option>
+                      <option value="Esperto">Esperto</option>
+                    </select>
+                  </div>
+                  <div className="dev-field">
+                    <label className="dev-label">Habitat</label>
+                    <input
+                      type="text"
+                      className="field-input dev-input-sm"
+                      value={draft.care.habitat}
+                      onChange={(e) => updateDraft({ care: { ...draft.care!, habitat: e.target.value } })}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* 4. BADGES & VARIANTS */}
+        <div className={`dev-accordion ${openSection === 'extras' ? 'open' : ''}`}>
+          <button type="button" className="dev-accordion-head" onClick={() => toggleFormSection('extras')}>
+            <div>
+              <div className="dev-accordion-title">4. Badge &amp; Varianti / Formati</div>
+              <div className="dev-accordion-sub">
+                {draft.badges.length} badge · {(draft.variants ?? []).length} varianti di prezzo
+              </div>
+            </div>
+            {openSection === 'extras' ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+          </button>
+          {openSection === 'extras' && (
+            <div className="dev-accordion-body">
+              <div className="dev-sub-card">
+                <div className="dev-card-title">Badge &amp; Etichette</div>
+                <div className="dev-badge-list">
+                  {draft.badges.map((b) => (
+                    <span key={b} className="dev-tag-chip">
+                      {b}
+                      <button type="button" onClick={() => removeBadge(b)} aria-label={`Rimuovi ${b}`}>
+                        <X size={11} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <input
+                    type="text"
+                    className="field-input dev-input-sm"
+                    style={{ flex: 1 }}
+                    placeholder="Aggiungi badge personalizzato..."
+                    value={badgeInput}
+                    onChange={(e) => setBadgeInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addBadge(badgeInput);
+                      }
+                    }}
+                  />
+                  <button type="button" className="btn btn-outline btn-sm v2-btn-rounded" onClick={() => addBadge(badgeInput)}>
+                    <Plus size={14} /> Aggiungi
+                  </button>
+                </div>
+                <div className="dev-preset-badges">
+                  {PRESET_BADGES.map((pb) => (
+                    <button key={pb} type="button" className="dev-preset-pill" onClick={() => addBadge(pb)}>
+                      + {pb}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="dev-sub-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <div className="dev-card-title" style={{ margin: 0 }}>
+                    Varianti / Formati (Opzionale)
+                  </div>
+                  <button type="button" className="btn btn-outline btn-sm v2-btn-rounded" onClick={addVariant}>
+                    <Plus size={13} /> Aggiungi Variante
+                  </button>
+                </div>
+
+                {(draft.variants ?? []).length === 0 ? (
+                  <div className="dev-hint" style={{ margin: 0 }}>
+                    Nessuna variante configurata: verrà usato il prezzo base singolo.
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
+                    {(draft.variants ?? []).map((v, idx) => (
+                      <div key={v.id} className="dev-variant-row">
+                        <input
+                          type="text"
+                          className="field-input dev-input-sm"
+                          style={{ flex: 2 }}
+                          placeholder="Etichetta es. 3 Esemplari"
+                          value={v.label}
+                          onChange={(e) => updateVariant(idx, { label: e.target.value })}
+                        />
+                        <input
+                          type="number"
+                          step="0.5"
+                          min="0"
+                          className="field-input dev-input-sm"
+                          style={{ width: '90px' }}
+                          placeholder="€"
+                          value={v.price}
+                          onChange={(e) => updateVariant(idx, { price: parseFloat(e.target.value) || 0 })}
+                        />
+                        <button
+                          type="button"
+                          className="icon-btn dev-btn-danger"
+                          style={{ width: '34px', height: '34px' }}
+                          onClick={() => removeVariant(idx)}
+                          aria-label="Rimuovi variante"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 5. PEDIGREE TREE (Reptiles / Pedigree Specimens) */}
+        {showPedigreeSection && (
+          <div className={`dev-accordion ${openSection === 'pedigree' ? 'open' : ''}`}>
+            <button type="button" className="dev-accordion-head" onClick={() => toggleFormSection('pedigree')}>
+              <div>
+                <div className="dev-accordion-title">5. Albero Genealogico (Pedigree Completo)</div>
+                <div className="dev-accordion-sub">
+                  {filledPedigreeCount}/6 antenati compilati{draft.pedigree?.code ? ` · Cod. ${draft.pedigree.code}` : ''}
+                </div>
+              </div>
+              {openSection === 'pedigree' ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+            </button>
+            {openSection === 'pedigree' && (
+              <div className="dev-accordion-body">
+                <div className="dev-hint" style={{ margin: 0 }}>
+                  Carica le foto di genitori e nonni dal PC. Lascia vuoto il campo immagine per mostrare il segnaposto.
+                </div>
+                <div className="dev-grid-2">
+                  <div className="dev-field">
+                    <label className="dev-label">Codice Esemplare</label>
+                    <input
+                      type="text"
+                      className="field-input dev-input-sm"
+                      placeholder="es. BxC04-25"
+                      value={draft.pedigree?.code ?? ''}
+                      onChange={(e) => updatePedigreeField({ code: e.target.value })}
+                    />
+                  </div>
+                  <div className="dev-field" style={{ justifyContent: 'flex-end' }}>
+                    <label className="dev-check" style={{ marginTop: '18px' }}>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(draft.pedigree?.isParthenogenetic)}
+                        onChange={(e) => updatePedigreeField({ isParthenogenetic: e.target.checked })}
+                      />
+                      <span>Specie Partenogenetica</span>
+                    </label>
+                  </div>
+                </div>
+                <div className="dev-field">
+                  <label className="dev-label">Nota Generazioni / Linea</label>
+                  <input
+                    type="text"
+                    className="field-input dev-input-sm"
+                    placeholder="es. 3 Generazioni Tracciate · Linea Zuurmond"
+                    value={draft.pedigree?.generationNote ?? ''}
+                    onChange={(e) => updatePedigreeField({ generationNote: e.target.value })}
+                  />
+                </div>
+
+                {PEDIGREE_SLOTS.filter(
+                  (s) => !draft.pedigree?.isParthenogenetic || s.key === 'dame' || s.key === 'maternalGranddame',
+                ).map((slot) => {
+                  const node = draft.pedigree?.[slot.key];
+                  return (
+                    <div key={slot.key} className="dev-sub-card">
+                      <div className="dev-card-title">{slot.label}</div>
+                      <div className="dev-image-field">
+                        {node?.image ? (
+                          <img src={node.image} alt={slot.label} className="dev-image-preview" loading="lazy" decoding="async" />
+                        ) : (
+                          <div className="dev-image-preview dev-image-empty">
+                            <ImagePlus size={16} />
+                          </div>
+                        )}
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm v2-btn-rounded"
+                            onClick={() =>
+                              openImagePicker({
+                                label: `${draft.name || 'Rettile'} — ${slot.label}`,
+                                currentUrl: node?.image ?? '',
+                                onSelect: (newUrl) => updatePedigreeAncestor(slot.key, slot.sex, { image: newUrl }),
+                              })
+                            }
+                          >
+                            <ImagePlus size={13} /> {node?.image ? 'Cambia Foto' : 'Carica Foto'}
+                          </button>
+                          <input
+                            type="text"
+                            className="field-input dev-input-sm"
+                            placeholder="URL foto (opzionale)"
+                            value={node?.image ?? ''}
+                            onChange={(e) => updatePedigreeAncestor(slot.key, slot.sex, { image: e.target.value })}
+                          />
+                        </div>
+                      </div>
+                      <div className="dev-grid-2">
+                        <div className="dev-field">
+                          <label className="dev-label">Nome / Codice</label>
+                          <input
+                            type="text"
+                            className="field-input dev-input-sm"
+                            value={node?.name ?? ''}
+                            onChange={(e) => updatePedigreeAncestor(slot.key, slot.sex, { name: e.target.value })}
+                          />
+                        </div>
+                        <div className="dev-field">
+                          <label className="dev-label">Anno CB</label>
+                          <input
+                            type="text"
+                            className="field-input dev-input-sm"
+                            placeholder="es. CB 2021"
+                            value={node?.year ?? ''}
+                            onChange={(e) => updatePedigreeAncestor(slot.key, slot.sex, { year: e.target.value })}
+                          />
+                        </div>
+                      </div>
+                      <div className="dev-grid-2">
+                        <div className="dev-field">
+                          <label className="dev-label">Morph / Linea</label>
+                          <input
+                            type="text"
+                            className="field-input dev-input-sm"
+                            value={node?.morph ?? ''}
+                            onChange={(e) => updatePedigreeAncestor(slot.key, slot.sex, { morph: e.target.value })}
+                          />
+                        </div>
+                        <div className="dev-field">
+                          <label className="dev-label">Note (Opzionale)</label>
+                          <input
+                            type="text"
+                            className="field-input dev-input-sm"
+                            value={node?.notes ?? ''}
+                            onChange={(e) => updatePedigreeAncestor(slot.key, slot.sex, { notes: e.target.value })}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         {isCreatingNew && (
-          <button type="submit" className="btn btn-primary btn-full">
+          <button type="submit" className="btn btn-primary btn-full v2-btn-rounded">
             <Plus size={16} /> Aggiungi Prodotto al Catalogo
           </button>
         )}

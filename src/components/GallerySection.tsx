@@ -146,7 +146,7 @@ export const GallerySection: React.FC = () => {
                   type="button"
                   className="btn btn-outline btn-sm v2-btn-rounded"
                   onClick={() => {
-                    setEditorTab('site');
+                    setEditorTab('breeding');
                     setEditorOpen(true);
                   }}
                 >

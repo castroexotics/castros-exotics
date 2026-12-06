@@ -4,6 +4,7 @@ import { useSiteContent } from '../../context/SiteContentContext';
 
 export const AdminAuthModal: React.FC = () => {
   const {
+    content,
     authModalOpen,
     closeAuthModal,
     loginAsOwner,
@@ -51,15 +52,24 @@ export const AdminAuthModal: React.FC = () => {
       aria-modal="true"
       aria-label="Accesso Riservato Owner Studio"
     >
-      <div className="dev-modal-panel" style={{ maxWidth: '430px' }} onClick={(e) => e.stopPropagation()}>
-        <div className="dev-modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span className="v2-admin-lock-badge">
-              <Lock size={16} />
-            </span>
-            <div>
+      <div className="dev-modal-panel dev-auth-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="dev-modal-header dev-auth-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            <div className="dev-auth-logo-wrap">
+              <img
+                src={content.brand.logoImage}
+                alt={content.brand.name}
+                width={38}
+                height={38}
+                className="dev-auth-logo"
+              />
+              <span className="dev-auth-lock-chip" aria-hidden="true">
+                <Lock size={11} />
+              </span>
+            </div>
+            <div style={{ minWidth: 0 }}>
               <span className="dev-pill-badge">AREA RISERVATA PROPRIETARIO</span>
-              <h3 className="font-display" style={{ margin: '4px 0 0', fontSize: '1.2rem' }}>
+              <h3 className="font-display" style={{ margin: '4px 0 0', fontSize: '1.18rem' }}>
                 Castro&apos;s Owner Studio
               </h3>
             </div>
@@ -70,9 +80,9 @@ export const AdminAuthModal: React.FC = () => {
         </div>
 
         <form className="dev-modal-body" onSubmit={handleSubmit}>
-          <p className="dev-hint" style={{ margin: '0 0 14px', lineHeight: 1.5 }}>
-            Inserisci la tua <strong>Password Proprietario</strong> per sbloccare la modifica live di prodotti, categorie, testi e foto del sito.
-            I visitatori normali non vedono questo pannello.
+          <p className="dev-hint" style={{ margin: '0 0 16px', lineHeight: 1.55 }}>
+            Inserisci la <strong>Password Proprietario</strong> per accedere alla dashboard di gestione di prodotti,
+            categorie, riproduttori, testi e foto. I visitatori non vedono questo pannello.
           </p>
 
           <div className="dev-field">
@@ -88,7 +98,7 @@ export const AdminAuthModal: React.FC = () => {
                 id="owner-password-input"
                 type={showPwd ? 'text' : 'password'}
                 className="field-input dev-input-sm"
-                style={{ paddingLeft: '36px', paddingRight: '40px', width: '100%' }}
+                style={{ paddingLeft: '36px', paddingRight: '42px', width: '100%', minHeight: '42px' }}
                 placeholder="Inserisci la password..."
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -106,7 +116,9 @@ export const AdminAuthModal: React.FC = () => {
                   border: 'none',
                   color: 'var(--text-secondary)',
                   cursor: 'pointer',
-                  padding: '4px',
+                  padding: '6px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
                 }}
               >
                 {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -114,21 +126,26 @@ export const AdminAuthModal: React.FC = () => {
             </div>
           </div>
 
-          {error && <div className="dev-alert-error" style={{ marginTop: '10px' }}>{error}</div>}
+          {error && (
+            <div className="dev-alert-error" style={{ marginTop: '12px' }}>
+              {error}
+            </div>
+          )}
 
-          <div style={{ display: 'flex', gap: '8px', marginTop: '16px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '8px', marginTop: '18px', flexWrap: 'wrap' }}>
             <button
               type="submit"
-              className="btn btn-primary btn-sm"
-              style={{ flex: 1 }}
+              className="btn btn-primary btn-sm v2-btn-rounded"
+              style={{ flex: 1, minHeight: '42px' }}
               disabled={submitting || !password.trim()}
             >
-              <ShieldCheck size={15} /> {submitting ? 'Verifica...' : 'Sblocca Studio'}
+              <ShieldCheck size={15} /> {submitting ? 'Verifica in corso...' : 'Sblocca Owner Studio'}
             </button>
             {isLocalDev && (
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
+                className="btn btn-outline btn-sm v2-btn-rounded"
+                style={{ minHeight: '42px' }}
                 onClick={() => {
                   setVisitorPreviewMode(false);
                   closeAuthModal();
